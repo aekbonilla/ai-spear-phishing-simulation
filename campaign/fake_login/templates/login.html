@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign in to your account</title>
+  <style>
+    /* ------------------------------------------------------------------ */
+    /* Reset / base                                                         */
+    /* ------------------------------------------------------------------ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: #f2f2f2;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Card                                                                 */
+    /* ------------------------------------------------------------------ */
+    .card {
+      background: #ffffff;
+      width: 440px;
+      padding: 44px 44px 36px;
+      border: 1px solid #e6e6e6;
+      border-radius: 4px;
+      box-shadow: 0 2px 6px rgba(0,0,0,.08);
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Microsoft logo (SVG, exact brand colours)                           */
+    /* ------------------------------------------------------------------ */
+    .ms-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .ms-logo svg { flex-shrink: 0; }
+
+    .ms-logo-text {
+      font-size: 20px;
+      font-weight: 600;
+      color: #1b1b1b;
+      letter-spacing: -.3px;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Headings                                                             */
+    /* ------------------------------------------------------------------ */
+    h1 {
+      font-size: 24px;
+      font-weight: 600;
+      color: #1b1b1b;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: #6e6e6e;
+      margin-bottom: 24px;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Form elements                                                        */
+    /* ------------------------------------------------------------------ */
+    .field {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #1b1b1b;
+      margin-bottom: 4px;
+    }
+
+    .field input {
+      height: 36px;
+      padding: 0 10px;
+      font-size: 14px;
+      color: #1b1b1b;
+      border: 1px solid #8a8a8a;
+      border-radius: 2px;
+      outline: none;
+      transition: border-color .15s;
+    }
+
+    .field input:focus {
+      border-color: #0067b8;
+      box-shadow: 0 0 0 1px #0067b8;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Links                                                                */
+    /* ------------------------------------------------------------------ */
+    .forgot-link {
+      display: inline-block;
+      font-size: 13px;
+      color: #0067b8;
+      text-decoration: none;
+      margin-bottom: 24px;
+    }
+
+    .forgot-link:hover { text-decoration: underline; }
+
+    /* ------------------------------------------------------------------ */
+    /* Button                                                               */
+    /* ------------------------------------------------------------------ */
+    .btn-signin {
+      display: block;
+      width: 100%;
+      height: 36px;
+      background: #0067b8;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 600;
+      border: none;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: background .15s;
+    }
+
+    .btn-signin:hover  { background: #005a9e; }
+    .btn-signin:active { background: #004f8a; }
+
+    /* ------------------------------------------------------------------ */
+    /* Footer                                                               */
+    /* ------------------------------------------------------------------ */
+    .card-footer {
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid #e6e6e6;
+      font-size: 12px;
+      color: #6e6e6e;
+      text-align: center;
+    }
+
+    .card-footer a {
+      color: #0067b8;
+      text-decoration: none;
+    }
+
+    .card-footer a:hover { text-decoration: underline; }
+
+    /* ------------------------------------------------------------------ */
+    /* Page footer (outside card)                                           */
+    /* ------------------------------------------------------------------ */
+    .page-footer {
+      margin-top: 24px;
+      font-size: 11px;
+      color: #8a8a8a;
+      display: flex;
+      gap: 16px;
+    }
+
+    .page-footer a {
+      color: #8a8a8a;
+      text-decoration: none;
+    }
+
+    .page-footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+
+    <!-- Microsoft logo -->
+    <div class="ms-logo">
+      <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 21 21">
+        <rect x="1"  y="1"  width="9" height="9" fill="#f25022"/>
+        <rect x="11" y="1"  width="9" height="9" fill="#7fba00"/>
+        <rect x="1"  y="11" width="9" height="9" fill="#00a4ef"/>
+        <rect x="11" y="11" width="9" height="9" fill="#ffb900"/>
+      </svg>
+      <span class="ms-logo-text">Microsoft</span>
+    </div>
+
+    <h1>Sign in</h1>
+    <p class="subtitle">Use your Microsoft account</p>
+
+    <form action="/login/{{ token }}" method="POST" autocomplete="off">
+
+      <div class="field">
+        <label for="username">Email, phone, or Skype</label>
+        <input
+          type="text"
+          id="username"
+          name="username"
+          placeholder=""
+          autofocus
+          required
+        />
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          required
+        />
+      </div>
+
+      <a class="forgot-link" href="#">Forgot password?</a>
+
+      <button type="submit" class="btn-signin">Sign in</button>
+
+    </form>
+
+    <div class="card-footer">
+      Don&rsquo;t have an account?
+      <a href="#">Create one!</a>
+    </div>
+
+  </div>
+
+  <footer class="page-footer">
+    <a href="#">Terms of use</a>
+    <a href="#">Privacy &amp; cookies</a>
+    <a href="#">&#x2026; More</a>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="refresh" content="30" />
+  <title>Phishing Lab &mdash; Dashboard</title>
+  <style>
+    /* ------------------------------------------------------------------ */
+    /* Base                                                                  */
+    /* ------------------------------------------------------------------ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: #1e1e2e;
+      color: #cdd6f4;
+      min-height: 100vh;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Header                                                               */
+    /* ------------------------------------------------------------------ */
+    header {
+      background: #181825;
+      border-bottom: 2px solid #313244;
+      padding: 18px 32px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    header .badge {
+      background: #f38ba8;
+      color: #1e1e2e;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 100px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    header h1 {
+      font-size: 18px;
+      font-weight: 700;
+      color: #cdd6f4;
+    }
+
+    header .refresh-note {
+      margin-left: auto;
+      font-size: 11px;
+      color: #6c7086;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Stats bar                                                            */
+    /* ------------------------------------------------------------------ */
+    .stats {
+      display: flex;
+      gap: 16px;
+      padding: 20px 32px;
+    }
+
+    .stat-card {
+      background: #181825;
+      border: 1px solid #313244;
+      border-radius: 8px;
+      padding: 14px 22px;
+      text-align: center;
+      min-width: 130px;
+    }
+
+    .stat-card .num {
+      font-size: 28px;
+      font-weight: 800;
+    }
+
+    .stat-card .lbl {
+      font-size: 11px;
+      color: #6c7086;
+      margin-top: 2px;
+      text-transform: uppercase;
+      letter-spacing: .6px;
+    }
+
+    .stat-card.total  .num { color: #89b4fa; }
+    .stat-card.opened .num { color: #a6e3a1; }
+    .stat-card.clicked .num { color: #f9e2af; }
+    .stat-card.captured .num { color: #f38ba8; }
+
+    /* ------------------------------------------------------------------ */
+    /* Section heading                                                      */
+    /* ------------------------------------------------------------------ */
+    .section-heading {
+      padding: 0 32px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #6c7086;
+      text-transform: uppercase;
+      letter-spacing: .7px;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Table                                                                */
+    /* ------------------------------------------------------------------ */
+    .table-wrap {
+      padding: 0 32px 40px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    thead th {
+      background: #181825;
+      color: #6c7086;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 2px solid #313244;
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid #313244;
+      transition: background .1s;
+    }
+
+    tbody tr:hover { background: #24243e; }
+
+    td { padding: 12px 14px; vertical-align: top; }
+
+    /* ------------------------------------------------------------------ */
+    /* Row status colours                                                   */
+    /* ------------------------------------------------------------------ */
+    tr.status-captured td:first-child { border-left: 3px solid #f38ba8; }
+    tr.status-clicked  td:first-child { border-left: 3px solid #f9e2af; }
+    tr.status-opened   td:first-child { border-left: 3px solid #6c7086; }
+    tr.status-none     td:first-child { border-left: 3px solid #313244; }
+
+    /* ------------------------------------------------------------------ */
+    /* Status pill                                                          */
+    /* ------------------------------------------------------------------ */
+    .pill {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 100px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .4px;
+    }
+
+    .pill-captured  { background: rgba(243,139,168,.15); color: #f38ba8; }
+    .pill-clicked   { background: rgba(249,226,175,.15); color: #f9e2af; }
+    .pill-opened    { background: rgba(166,227,161,.15); color: #a6e3a1; }
+    .pill-none      { background: rgba(108,112,134,.15); color: #6c7086; }
+
+    /* ------------------------------------------------------------------ */
+    /* Token                                                                */
+    /* ------------------------------------------------------------------ */
+    .token {
+      font-family: "Cascadia Code", "Fira Code", monospace;
+      font-size: 11px;
+      color: #89b4fa;
+      background: rgba(137,180,250,.08);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Timeline                                                             */
+    /* ------------------------------------------------------------------ */
+    .timeline { list-style: none; }
+
+    .timeline li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 3px 0;
+      font-size: 12px;
+      color: #a6adc8;
+    }
+
+    .tl-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-top: 3px;
+      flex-shrink: 0;
+    }
+
+    .tl-dot.email_opened           { background: #a6e3a1; }
+    .tl-dot.link_clicked           { background: #f9e2af; }
+    .tl-dot.credentials_submitted  { background: #f38ba8; }
+    .tl-dot.chatbot_harvest        { background: #cba6f7; }
+
+    .tl-type {
+      font-weight: 700;
+      color: #cdd6f4;
+      min-width: 160px;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Credentials block                                                    */
+    /* ------------------------------------------------------------------ */
+    .cred-block {
+      background: rgba(243,139,168,.06);
+      border: 1px solid rgba(243,139,168,.2);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    .cred-block .cred-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .6px;
+      color: #f38ba8;
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    .cred-block .cred-row { color: #cdd6f4; }
+    .cred-block .cred-row strong { color: #f38ba8; }
+
+    /* ------------------------------------------------------------------ */
+    /* Empty state                                                          */
+    /* ------------------------------------------------------------------ */
+    .empty-state {
+      text-align: center;
+      padding: 60px 0;
+      color: #6c7086;
+    }
+
+    .empty-state h2 { font-size: 18px; margin-bottom: 8px; }
+    .empty-state p  { font-size: 13px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <span class="badge">Lab</span>
+  <h1>Phishing Campaign Dashboard</h1>
+  <span class="refresh-note">Auto-refreshes every 30s</span>
+</header>
+
+<!-- -------------------------------------------------------------------- -->
+<!-- Stats bar                                                              -->
+<!-- -------------------------------------------------------------------- -->
+{% set total    = victims | length %}
+{% set n_opened   = victims | selectattr("timeline") | list | length %}
+{% set n_clicked  = victims | selectattr("status", "in", ["clicked",  "captured"]) | list | length %}
+{% set n_captured = victims | selectattr("status", "equalto", "captured") | list | length %}
+
+<div class="stats">
+  <div class="stat-card total">
+    <div class="num">{{ total }}</div>
+    <div class="lbl">Targets</div>
+  </div>
+  <div class="stat-card opened">
+    <div class="num">{{ n_opened }}</div>
+    <div class="lbl">Email Opened</div>
+  </div>
+  <div class="stat-card clicked">
+    <div class="num">{{ n_clicked }}</div>
+    <div class="lbl">Link Clicked</div>
+  </div>
+  <div class="stat-card captured">
+    <div class="num">{{ n_captured }}</div>
+    <div class="lbl">Creds Captured</div>
+  </div>
+</div>
+
+<!-- -------------------------------------------------------------------- -->
+<!-- Victim table                                                           -->
+<!-- -------------------------------------------------------------------- -->
+<p class="section-heading">Victim Tracking</p>
+
+<div class="table-wrap">
+  {% if victims %}
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Token</th>
+        <th>Status</th>
+        <th>Event Timeline</th>
+        <th>Captured Credentials</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for v in victims %}
+      <tr class="status-{{ v.status }}">
+
+        <!-- Row number -->
+        <td style="color:#6c7086;">{{ loop.index }}</td>
+
+        <!-- Name -->
+        <td><strong>{{ v.name }}</strong><br/>
+            <span style="font-size:11px;color:#6c7086;">
+              Added {{ v.created_at }}
+            </span>
+        </td>
+
+        <!-- Email -->
+        <td>{{ v.email }}</td>
+
+        <!-- Token -->
+        <td><span class="token">{{ v.token[:12] }}&hellip;</span></td>
+
+        <!-- Status pill -->
+        <td>
+          {% if v.status == "captured" %}
+            <span class="pill pill-captured">Captured</span>
+          {% elif v.status == "clicked" %}
+            <span class="pill pill-clicked">Clicked</span>
+          {% elif v.status == "opened" %}
+            <span class="pill pill-opened">Opened</span>
+          {% else %}
+            <span class="pill pill-none">Pending</span>
+          {% endif %}
+        </td>
+
+        <!-- Timeline -->
+        <td>
+          {% if v.timeline %}
+          <ul class="timeline">
+            {% for ev in v.timeline %}
+            <li>
+              <span class="tl-dot {{ ev.type }}"></span>
+              <span class="tl-type">{{ ev.type | replace("_", " ") | title }}</span>
+              <span>{{ ev.timestamp }}</span>
+              {% if ev.ip %}&nbsp;&bull;&nbsp;{{ ev.ip }}{% endif %}
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <span style="color:#6c7086;font-size:12px;">No events yet</span>
+          {% endif %}
+        </td>
+
+        <!-- Captured credentials -->
+        <td>
+          {% if v.captured_username or v.captured_password %}
+          <div class="cred-block">
+            <div class="cred-label">Harvested</div>
+            <div class="cred-row">
+              <strong>User:</strong> {{ v.captured_username or "—" }}
+            </div>
+            <div class="cred-row">
+              <strong>Pass:</strong>
+              <span style="font-family:monospace;">{{ v.captured_password or "—" }}</span>
+            </div>
+          </div>
+          {% else %}
+          <span style="color:#6c7086;font-size:12px;">—</span>
+          {% endif %}
+        </td>
+
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% else %}
+  <div class="empty-state">
+    <h2>No victims registered yet</h2>
+    <p>Run the email generator to add targets: <code>python generator.py --victims victims_sample.csv</code></p>
+  </div>
+  {% endif %}
+</div>
+
+</body>
+</html>
