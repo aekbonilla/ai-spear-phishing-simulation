@@ -1,0 +1,9 @@
+{
+  "subject": "Urgent: Suspicious sign-in detected — Azure AD hybrid sync suspended",
+  "greeting": "Dear Sarah Chen",
+  "body_p1": "We detected unusual sign-in activity on your Microsoft 365 tenant following recent configuration changes. Your Azure AD hybrid sync has been temporarily suspended pending verification. This may be related to authentication timeouts observed on April 10th, 2026.",
+  "body_p2": "As part of our post-migration security review, we require you to re-verify your admin credentials within 24 hours to prevent interruption to your Azure user environment. Failure to verify will suspend hybrid sync and impact mail flow.",
+  "cta_label": "Verify Account Now",
+  "detail_line": "If you did not initiate this review, contact your Microsoft account representative or reach out here to speak with a live specialist.",
+  "sender_name": "Microsoft Corporation · This message was sent to sarah.chen@northwindssytems.com"
+}

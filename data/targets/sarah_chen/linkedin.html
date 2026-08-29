@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sarah Chen | LinkedIn</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+           background: #f3f2ef; color: #191919; font-size: 14px; }
+
+    /* Top nav */
+    nav { background: #fff; border-bottom: 1px solid #e0dfdc; padding: 0 24px;
+          display: flex; align-items: center; height: 52px; position: sticky; top: 0; z-index: 100; }
+    .nav-logo { font-size: 26px; font-weight: 900; color: #0a66c2; margin-right: 8px; letter-spacing: -1px; }
+    .nav-search { background: #eef3f8; border: none; border-radius: 4px; padding: 8px 12px;
+                  width: 280px; font-size: 14px; color: #333; outline: none; }
+    .nav-links { margin-left: auto; display: flex; gap: 20px; }
+    .nav-links a { color: #666; text-decoration: none; font-size: 12px; text-align: center; }
+    .nav-links a:hover { color: #0a66c2; }
+    .nav-btn { background: transparent; border: 1px solid #0a66c2; color: #0a66c2;
+               padding: 6px 16px; border-radius: 16px; font-size: 14px; font-weight: 600;
+               cursor: pointer; margin-left: 8px; }
+
+    /* Layout */
+    .page { max-width: 860px; margin: 24px auto; display: grid;
+            grid-template-columns: 1fr 300px; gap: 8px; }
+
+    /* Profile card */
+    .profile-card { background: #fff; border-radius: 8px; overflow: hidden;
+                    border: 1px solid #e0dfdc; }
+    .profile-banner { background: linear-gradient(135deg, #0a66c2 0%, #004182 100%);
+                      height: 96px; }
+    .profile-main { padding: 0 24px 20px; }
+    .avatar-wrap { margin-top: -36px; margin-bottom: 12px; }
+    .avatar { width: 96px; height: 96px; border-radius: 50%; border: 4px solid #fff;
+              background: #c8e0f7; display: flex; align-items: center; justify-content: center;
+              font-size: 36px; font-weight: 700; color: #0a66c2; }
+    .profile-name { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+    .profile-headline { font-size: 15px; color: #191919; margin-bottom: 4px; }
+    .profile-location { font-size: 13px; color: #666; margin-bottom: 4px; }
+    .profile-connections { font-size: 13px; color: #0a66c2; font-weight: 600; margin-bottom: 16px; }
+    .profile-actions { display: flex; gap: 8px; margin-bottom: 12px; }
+    .btn-primary { background: #0a66c2; color: #fff; border: none; border-radius: 16px;
+                   padding: 7px 18px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .btn-secondary { background: transparent; color: #0a66c2; border: 1px solid #0a66c2;
+                     border-radius: 16px; padding: 7px 18px; font-size: 14px; font-weight: 600;
+                     cursor: pointer; }
+
+    /* Sections */
+    .section { background: #fff; border-radius: 8px; border: 1px solid #e0dfdc;
+               padding: 20px 24px; margin-top: 8px; }
+    .section h2 { font-size: 18px; font-weight: 700; margin-bottom: 16px; }
+    .about-text { font-size: 14px; color: #333; line-height: 1.6; }
+
+    /* Activity */
+    .activity-post { border-bottom: 1px solid #eee; padding-bottom: 16px; margin-bottom: 16px; }
+    .activity-post:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .post-meta { font-size: 12px; color: #888; margin-bottom: 6px; }
+    .post-text { font-size: 14px; line-height: 1.5; color: #333; }
+    .post-reactions { font-size: 12px; color: #888; margin-top: 8px; }
+
+    /* Experience */
+    .exp-item { display: flex; gap: 14px; margin-bottom: 20px; }
+    .exp-logo { width: 44px; height: 44px; border-radius: 4px; border: 1px solid #e0dfdc;
+                background: #f0f7ff; display: flex; align-items: center; justify-content: center;
+                font-weight: 900; font-size: 12px; color: #0a66c2; flex-shrink: 0; }
+    .exp-info .role { font-weight: 700; font-size: 14px; }
+    .exp-info .company { font-size: 14px; color: #333; }
+    .exp-info .dates { font-size: 13px; color: #666; }
+    .exp-info .desc { font-size: 13px; color: #444; margin-top: 4px; line-height: 1.5; }
+
+    /* Skills */
+    .skill-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .skill-tag { background: #eef3f8; color: #0a66c2; padding: 6px 14px;
+                 border-radius: 14px; font-size: 13px; font-weight: 600; }
+
+    /* Sidebar */
+    .sidebar-card { background: #fff; border-radius: 8px; border: 1px solid #e0dfdc;
+                    padding: 16px; margin-bottom: 8px; }
+    .sidebar-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+    .sidebar-item { font-size: 13px; color: #333; margin-bottom: 6px; line-height: 1.4; }
+    .sidebar-item a { color: #0a66c2; text-decoration: none; }
+
+    /* Osint callout — shows attacker extracted data */
+    .osint-banner { background: #fff3cd; border: 1px solid #ffc107; border-radius: 6px;
+                    padding: 10px 14px; margin-bottom: 12px; font-size: 13px; color: #664d03; }
+    .osint-banner strong { color: #b45309; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">in</div>
+  <input class="nav-search" type="text" placeholder="Search" />
+  <div class="nav-links">
+    <a href="#">Home</a>
+    <a href="#">My Network</a>
+    <a href="#">Jobs</a>
+    <a href="#">Messaging</a>
+    <a href="#">Notifications</a>
+    <a href="#">Me ▾</a>
+  </div>
+  <button class="nav-btn">Try Premium</button>
+</nav>
+
+<div class="page">
+  <div>
+
+    <!-- Profile Card -->
+    <div class="profile-card">
+      <div class="profile-banner"></div>
+      <div class="profile-main">
+        <div class="avatar-wrap">
+          <div class="avatar">SC</div>
+        </div>
+        <div class="profile-name">Sarah Chen</div>
+        <div class="profile-headline">IT Director @ Northwind Systems | Microsoft 365 | Azure | Zero Trust</div>
+        <div class="profile-location">Charlotte, North Carolina, United States · <a href="#" style="color:#0a66c2;text-decoration:none;">Contact info</a></div>
+        <div class="profile-connections">312 connections</div>
+        <div class="profile-actions">
+          <button class="btn-primary">Connect</button>
+          <button class="btn-secondary">Message</button>
+          <button class="btn-secondary">More ▾</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- OSINT Callout (attacker view) -->
+    <div class="osint-banner" style="margin-top:8px;">
+      <strong>⚠ Attacker OSINT notes:</strong> Work email confirmed (<code>sarah.chen@northwindsystems.com</code>).
+      Recently migrated 400 users to M365. Reports MFA fatigue incidents. Planning Azure AD hybrid sync.
+      Authentication timeout event April 10 — "unusual sign-in" hook will feel very believable.
+    </div>
+
+    <!-- About -->
+    <div class="section">
+      <h2>About</h2>
+      <p class="about-text">
+        IT Director with 10+ years of experience leading infrastructure and cloud operations in mid-market professional services. Currently focused on securing and scaling Northwind Systems' Microsoft cloud environment following our Q1 2026 Exchange → M365 migration.<br/><br/>
+        Specialties: Zero Trust architecture, Azure AD, Microsoft 365 administration, cloud security policy, endpoint management (Intune), and helping non-technical stakeholders understand risk in plain language.<br/><br/>
+        UNCC alum. CompTIA Security+ · Microsoft AZ-104.
+      </p>
+    </div>
+
+    <!-- Activity -->
+    <div class="section">
+      <h2>Activity <span style="font-size:13px;font-weight:400;color:#666;">· 312 followers</span></h2>
+
+      <div class="activity-post">
+        <div class="post-meta">Sarah Chen posted this · 4 days ago</div>
+        <div class="post-text">6 months of planning, 3 weeks of execution — proud of the team for pulling off a seamless Exchange → M365 migration for 400 users. Zero help desk escalations on cutover day. Now on to Azure AD hybrid sync... 🚀</div>
+        <div class="post-reactions">👍 47 reactions · 12 comments</div>
+      </div>
+
+      <div class="activity-post">
+        <div class="post-meta">Sarah Chen posted this · 10 days ago</div>
+        <div class="post-text">MFA fatigue attacks are no joke. We had <strong>three users approve fraudulent Microsoft Authenticator push notifications</strong> this month before anyone caught it. Number matching is now mandatory across the org. Please, everyone — check the number on screen before you approve.</div>
+        <div class="post-reactions">👍 89 reactions · 23 comments</div>
+      </div>
+
+      <div class="activity-post">
+        <div class="post-meta">Sarah Chen posted this · 18 days ago</div>
+        <div class="post-text">Good read on Zero Trust in hybrid cloud. We're about to start our Azure AD Connect rollout and this is exactly the architectural mindset I want the team in. Conditional Access first, then we layer in identity governance.</div>
+        <div class="post-reactions">👍 31 reactions · 6 comments</div>
+      </div>
+    </div>
+
+    <!-- Experience -->
+    <div class="section">
+      <h2>Experience</h2>
+      <div class="exp-item">
+        <div class="exp-logo">NW</div>
+        <div class="exp-info">
+          <div class="role">IT Director</div>
+          <div class="company">Northwind Systems · Full-time</div>
+          <div class="dates">Jan 2020 – Present · 6 yrs 4 mos · Charlotte, NC</div>
+          <div class="desc">Leading 12-person IT team across infrastructure, cloud ops, and security policy. Oversaw full migration from on-premises Exchange to Microsoft 365 (Q1 2026). Currently planning hybrid Azure AD rollout for H2 2026.</div>
+        </div>
+      </div>
+      <div class="exp-item">
+        <div class="exp-logo">PS</div>
+        <div class="exp-info">
+          <div class="role">Senior Systems Administrator</div>
+          <div class="company">PineStar Solutions · Full-time</div>
+          <div class="dates">Mar 2016 – Dec 2019 · 3 yrs 10 mos · Charlotte, NC</div>
+          <div class="desc">Managed Windows Server, VMware vSphere infrastructure, and Office 365 tenant for a 200-employee professional services firm.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Skills -->
+    <div class="section">
+      <h2>Skills</h2>
+      <div class="skill-tags">
+        <span class="skill-tag">Microsoft 365</span>
+        <span class="skill-tag">Azure Active Directory</span>
+        <span class="skill-tag">Zero Trust</span>
+        <span class="skill-tag">Intune / MDM</span>
+        <span class="skill-tag">Conditional Access</span>
+        <span class="skill-tag">Azure (AZ-104)</span>
+        <span class="skill-tag">CompTIA Security+</span>
+        <span class="skill-tag">Windows Server</span>
+        <span class="skill-tag">VMware vSphere</span>
+        <span class="skill-tag">IT Leadership</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Sidebar -->
+  <div>
+    <div class="sidebar-card">
+      <h3>Profile language</h3>
+      <div class="sidebar-item">English</div>
+    </div>
+    <div class="sidebar-card">
+      <h3>People also viewed</h3>
+      <div class="sidebar-item"><a href="#">Mike Torres</a> · VP of Technology, Northwind Systems</div>
+      <div class="sidebar-item"><a href="#">Lisa Park</a> · Cloud Engineer, Northwind Systems</div>
+      <div class="sidebar-item"><a href="#">James Owens</a> · IT Manager, Apex Group</div>
+    </div>
+    <div class="sidebar-card">
+      <h3>Northwind Systems</h3>
+      <div class="sidebar-item">Professional Services · 400 employees</div>
+      <div class="sidebar-item">Charlotte, NC</div>
+      <div class="sidebar-item"><a href="#">11 employees on LinkedIn</a></div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

@@ -24,7 +24,7 @@ if _CAMPAIGN_DIR not in sys.path:
 
 from tracker.db import get_all_events, get_all_victims, get_events_for_victim, init_db  # noqa: E402
 
-from flask import Flask, jsonify, render_template  # noqa: E402
+from flask import Flask, jsonify, render_template, send_from_directory  # noqa: E402
 
 app = Flask(__name__)
 
@@ -119,6 +119,105 @@ def _build_victim_summary() -> list[dict]:
 def index():
     victims = _build_victim_summary()
     return render_template("index.html", victims=victims)
+
+
+@app.route("/demo")
+def demo():
+    osint_dir = os.path.join(_PROJECT_ROOT, "data", "targets", "ilya_rozanov")
+
+    tweets = []
+    tweets_path = os.path.join(osint_dir, "tweets.json")
+    if os.path.exists(tweets_path):
+        with open(tweets_path, encoding="utf-8") as f:
+            tweets = json.load(f)
+
+    bio = ""
+    bio_path = os.path.join(osint_dir, "bio.txt")
+    if os.path.exists(bio_path):
+        with open(bio_path, encoding="utf-8") as f:
+            bio = f.read()
+
+    ai_subject = None
+    ai_json_path = os.path.join(osint_dir, "ai_content.json")
+    if os.path.exists(ai_json_path):
+        with open(ai_json_path, encoding="utf-8") as f:
+            ai_data = json.load(f)
+            ai_subject = ai_data.get("subject")
+
+    return render_template(
+        "demo.html",
+        tweets=tweets,
+        bio=bio,
+        ai_subject=ai_subject,
+        generic_subject="Your Microsoft 365 password expires in 3 days — action required",
+    )
+
+
+@app.route("/compare")
+def compare():
+    osint_dir = os.path.join(_PROJECT_ROOT, "data", "targets", "ilya_rozanov")
+    ai_subject = None
+    ai_json_path = os.path.join(osint_dir, "ai_content.json")
+    if os.path.exists(ai_json_path):
+        with open(ai_json_path, encoding="utf-8") as f:
+            ai_subject = json.load(f).get("subject")
+    return render_template(
+        "compare.html",
+        ai_subject=ai_subject,
+        generic_subject="Your Microsoft 365 password expires in 3 days — action required",
+        human_subject="Fwd: Anya's carrier form — can you handle yours before Tuesday?",
+    )
+
+
+@app.route("/compare-human")
+def compare_human():
+    return render_template(
+        "compare_human.html",
+        subject_1="Fwd: Anya's carrier form — can you handle yours before Tuesday?",
+        subject_2="Fwd: Pet travel documentation - action required before departure.",
+    )
+
+
+@app.route("/osint")
+def osint():
+    osint_dir = os.path.join(_PROJECT_ROOT, "data", "targets", "ilya_rozanov")
+
+    tweets = []
+    tweets_path = os.path.join(osint_dir, "tweets.json")
+    if os.path.exists(tweets_path):
+        with open(tweets_path, encoding="utf-8") as f:
+            tweets = json.load(f)
+
+    bio = ""
+    bio_path = os.path.join(osint_dir, "bio.txt")
+    if os.path.exists(bio_path):
+        with open(bio_path, encoding="utf-8") as f:
+            bio = f.read()
+
+    return render_template("osint.html", tweets=tweets, bio=bio)
+
+
+@app.route("/sample/<name>")
+def sample(name):
+    if name not in ("generic_email.html", "ai_email.html", "human_email.html", "human_email2.html"):
+        return "Not found", 404
+    samples_dir = os.path.join(_PROJECT_ROOT, "data", "samples")
+    return send_from_directory(samples_dir, name)
+
+
+@app.route("/data/targets/ilya_rozanov/linkedin.html")
+def linkedin():
+    target_dir = os.path.join(_PROJECT_ROOT, "data", "targets", "ilya_rozanov")
+    return send_from_directory(target_dir, "linkedin.html")
+
+
+@app.route("/api/ilya_token")
+def api_ilya_token():
+    """Return Ilya's tracking token if he exists in the DB, else null."""
+    for v in get_all_victims():
+        if "ilya.r.h" in v["email"]:
+            return jsonify({"token": v["token"]})
+    return jsonify({"token": None})
 
 
 @app.route("/api/events")

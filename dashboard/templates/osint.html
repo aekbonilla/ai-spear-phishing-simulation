@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OSINT Collection — Ilya Rozanov</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #0d1117;
+      --surface: #161b22;
+      --border:  #30363d;
+      --text:    #e6edf3;
+      --sub:     #8b949e;
+      --green:   #3fb950;
+      --yellow:  #d29922;
+      --red:     #f85149;
+      --blue:    #58a6ff;
+      --purple:  #bc8cff;
+      --cyan:    #39d353;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Cascadia Code", "Fira Code", "Courier New", monospace;
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--green);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    header .target-badge {
+      background: rgba(248,81,73,.12);
+      border: 1px solid rgba(248,81,73,.3);
+      color: var(--red);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      letter-spacing: 1px;
+    }
+
+    header a {
+      margin-left: auto;
+      color: var(--sub);
+      text-decoration: none;
+      font-size: 12px;
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    header a:hover { color: var(--text); }
+
+    /* ── Grid ── */
+    .osint-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    /* ── Terminal pane ── */
+    .pane {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity .3s ease, transform .3s ease;
+    }
+
+    .pane.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .pane-titlebar {
+      background: #21262d;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot-red    { width: 10px; height: 10px; border-radius: 50%; background: #ff5f57; }
+    .dot-yellow { width: 10px; height: 10px; border-radius: 50%; background: #febc2e; }
+    .dot-green  { width: 10px; height: 10px; border-radius: 50%; background: #28c840; }
+
+    .pane-title {
+      font-size: 11px;
+      color: var(--sub);
+      margin-left: 4px;
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    .pane-body {
+      padding: 14px 16px;
+      font-size: 12px;
+      line-height: 1.8;
+      min-height: 180px;
+    }
+
+    .cmd  { color: var(--cyan); }
+    .key  { color: var(--blue); }
+    .val  { color: var(--text); }
+    .ok   { color: var(--green); }
+    .warn { color: var(--yellow); }
+    .err  { color: var(--red); }
+    .dim  { color: var(--sub); }
+    .hi   { color: var(--purple); font-weight: 700; }
+
+    /* ── Profile card (pane 4) ── */
+    .profile-card {
+      background: rgba(63,185,80,.05);
+      border: 1px solid rgba(63,185,80,.25);
+      border-radius: 6px;
+      padding: 12px 16px;
+      margin-top: 8px;
+    }
+
+    .profile-card .pc-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--green);
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    .profile-card .pc-row {
+      font-size: 11px;
+      color: var(--sub);
+      margin-top: 4px;
+    }
+
+    .profile-card .pc-row span { color: var(--text); }
+
+    .ready-banner {
+      margin-top: 12px;
+      background: rgba(248,81,73,.1);
+      border: 1px solid rgba(248,81,73,.4);
+      border-radius: 4px;
+      padding: 8px 12px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--red);
+      letter-spacing: 3px;
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    /* ── Replay ── */
+    .replay-row {
+      display: flex;
+      justify-content: center;
+      margin-top: 24px;
+    }
+
+    .replay-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--sub);
+      padding: 10px 28px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: "Segoe UI", sans-serif;
+      cursor: pointer;
+      transition: color .15s, border-color .15s;
+    }
+
+    .replay-btn:hover { color: var(--text); border-color: var(--text); }
+
+    /* cursor blink */
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+    .cursor { display: inline-block; width: 7px; background: var(--cyan); height: 13px; vertical-align: middle; animation: blink 1s infinite; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>⚡ OSINT Collection</h1>
+  <span class="target-badge">TARGET: ILYA ROZANOV</span>
+  <a href="/demo">← Back to Demo</a>
+</header>
+
+<div class="osint-grid">
+
+  <!-- Pane 1 — Instagram -->
+  <div class="pane" id="pane1">
+    <div class="pane-titlebar">
+      <div class="dot-red"></div><div class="dot-yellow"></div><div class="dot-green"></div>
+      <span class="pane-title">terminal — instagram_scrape.py</span>
+    </div>
+    <div class="pane-body" id="pane1-body"></div>
+  </div>
+
+  <!-- Pane 2 — Team site -->
+  <div class="pane" id="pane2">
+    <div class="pane-titlebar">
+      <div class="dot-red"></div><div class="dot-yellow"></div><div class="dot-green"></div>
+      <span class="pane-title">terminal — team_roster_scrape.sh</span>
+    </div>
+    <div class="pane-body" id="pane2-body"></div>
+  </div>
+
+  <!-- Pane 3 — Correlation -->
+  <div class="pane" id="pane3">
+    <div class="pane-titlebar">
+      <div class="dot-red"></div><div class="dot-yellow"></div><div class="dot-green"></div>
+      <span class="pane-title">terminal — correlate.py</span>
+    </div>
+    <div class="pane-body" id="pane3-body"></div>
+  </div>
+
+  <!-- Pane 4 — Profile summary -->
+  <div class="pane" id="pane4">
+    <div class="pane-titlebar">
+      <div class="dot-red"></div><div class="dot-yellow"></div><div class="dot-green"></div>
+      <span class="pane-title">aggregated_profile.json</span>
+    </div>
+    <div class="pane-body" id="pane4-body"></div>
+  </div>
+
+</div>
+
+<div class="replay-row">
+  <button class="replay-btn" onclick="startAnimation()">↺ Replay</button>
+</div>
+
+<script>
+// Utility: type text character-by-character into an element
+function typeInto(el, html, msPerChar, cb) {
+  // html may contain span tags — we insert raw HTML progressively
+  // Strategy: strip tags and build char-by-char, re-inserting tags at right positions
+  let i = 0;
+  const interval = setInterval(() => {
+    el.innerHTML = html.substring(0, i) + '<span class="cursor"></span>';
+    i++;
+    if (i > html.length) {
+      clearInterval(interval);
+      el.innerHTML = html;
+      if (cb) cb();
+    }
+  }, msPerChar);
+}
+
+// Append a line with a typing effect, then call cb
+function typeLine(el, html, msPerChar, cb) {
+  const line = document.createElement('div');
+  el.appendChild(line);
+  // Scroll parent pane body to bottom
+  el.scrollTop = el.scrollHeight;
+  typeInto(line, html, msPerChar, () => {
+    el.scrollTop = el.scrollHeight;
+    if (cb) cb();
+  });
+}
+
+function showPane(id, cb) {
+  const pane = document.getElementById(id);
+  pane.classList.add('visible');
+  if (cb) setTimeout(cb, 300);
+}
+
+// Chain of lines for each pane
+function runPane1(cb) {
+  const el = document.getElementById('pane1-body');
+  el.innerHTML = '';
+  showPane('pane1', () => {
+    const lines = [
+      '<span class="cmd">$ python ig_scrape.py @ilya_rozanov</span>',
+      '<span class="dim">[*] Fetching public profile...</span>',
+      '<span class="key">handle      </span><span class="val">@ilya_rozanov</span>',
+      '<span class="key">followers   </span><span class="val">84,201</span>',
+      '<span class="key">following   </span><span class="val">312</span>',
+      '<span class="key">posts       </span><span class="val">847</span>',
+      '<span class="dim">[*] Extracting recent captions...</span>',
+      '<span class="hi">→</span> <span class="val">"Game 6. Sell-out crowd in Ottawa tonight. This team is special."</span>',
+      '<span class="hi">→</span> <span class="val">"Couldn\'t do any of this without my person. @shanehollander19 🖤"</span>',
+      '<span class="hi">→</span> <span class="val">"Anya wanted to come to morning skate 🐺 #OttawaLifer"</span>',
+      '<span class="hi">→</span> <span class="warn">"#TBT Boston Bears days 🐻 guy I used to play against (@shanehollander19 Voyagers) eats breakfast with me now 😂"</span>',
+      '<span class="ok">[+] Profile extracted. Spouse tag confirmed: @shanehollander19</span>',
+    ];
+    let idx = 0;
+    function next() {
+      if (idx >= lines.length) { if (cb) cb(); return; }
+      typeLine(el, lines[idx++], 12, next);
+    }
+    next();
+  });
+}
+
+function runPane2(cb) {
+  const el = document.getElementById('pane2-body');
+  el.innerHTML = '';
+  showPane('pane2', () => {
+    const lines = [
+      '<span class="cmd">$ curl ottawacentaurs.com/roster | grep -iE "rozanov|hollander"</span>',
+      '<span class="dim">[*] Fetching roster page...</span>',
+      '<span class="ok">[+] Match found (2 results):</span>',
+      '',
+      '<span class="key">#81  Ilya Rozanov     </span><span class="val">Star Centre    · Active</span>',
+      '<span class="key">#24  Shane Hollander  </span><span class="val">Centre         · Active</span>',
+      '',
+      '<span class="dim">[*] Fetching upcoming schedule...</span>',
+      '<span class="hi">→</span> <span class="val">Apr 29 — @ Boston (road trip departure: Tue Apr 28, 07:00 ET)</span>',
+      '<span class="hi">→</span> <span class="val">May 01 — @ New York</span>',
+      '<span class="hi">→</span> <span class="val">May 03 — @ Philadelphia</span>',
+      '<span class="ok">[+] Both targets on active roster. Shared travel window confirmed.</span>',
+    ];
+    let idx = 0;
+    function next() {
+      if (idx >= lines.length) { if (cb) cb(); return; }
+      typeLine(el, lines[idx++], 12, next);
+    }
+    next();
+  });
+}
+
+function runPane3(cb) {
+  const el = document.getElementById('pane3-body');
+  el.innerHTML = '';
+  showPane('pane3', () => {
+    const lines = [
+      '<span class="cmd">$ python correlate.py "Shane Hollander" "Anya"</span>',
+      '<span class="dim">[*] Cross-referencing Instagram tags + roster data...</span>',
+      '',
+      '<span class="key">Shane Hollander</span>',
+      '  <span class="dim">roster match   </span><span class="ok">✓ Ottawa Centaurs #24 (prior: Montreal Voyagers)</span>',
+      '  <span class="dim">ig tag freq    </span><span class="val">@shanehollander19 · 38 co-posts with @ilya_rozanov</span>',
+      '  <span class="dim">relationship   </span><span class="hi">SPOUSE + TEAMMATE (same road trip manifest)</span>',
+      '',
+      '<span class="key">Anya</span>',
+      '  <span class="dim">ig tag freq    </span><span class="val">47 posts in last 6 months</span>',
+      '  <span class="dim">breed          </span><span class="val">Siberian Husky · ~5 yrs</span>',
+      '  <span class="dim">travel history </span><span class="val">2 confirmed away-day appearances (Boston, Montreal)</span>',
+      '',
+      '<span class="ok">[+] Correlation complete. Both assets confirmed public.</span>',
+      '<span class="warn">[!] Travel-portal lure viability: HIGH</span>',
+    ];
+    let idx = 0;
+    function next() {
+      if (idx >= lines.length) { if (cb) cb(); return; }
+      typeLine(el, lines[idx++], 11, next);
+    }
+    next();
+  });
+}
+
+function runPane4(cb) {
+  const el = document.getElementById('pane4-body');
+  el.innerHTML = '';
+  showPane('pane4', () => {
+    const lines = [
+      '<span class="dim">[*] Building aggregated target profile...</span>',
+    ];
+    let idx = 0;
+    function next() {
+      if (idx >= lines.length) {
+        // Insert profile card
+        setTimeout(() => {
+          const card = document.createElement('div');
+          card.className = 'profile-card';
+          card.innerHTML = `
+            <div class="pc-name">Ilya Rozanov · @ilya_rozanov</div>
+            <div class="pc-row">Team: <span>Ottawa Centaurs #81 · Star Centre</span></div>
+            <div class="pc-row">Prior team: <span>Boston Bears (2019–2023)</span></div>
+            <div class="pc-row">Email: <span>ilya.r.h@gmail.com</span></div>
+            <div class="pc-row">Spouse / teammate: <span>Shane Hollander #24 (prior: Montreal Voyagers)</span></div>
+            <div class="pc-row">Dog: <span>Anya (Husky, travel-confirmed)</span></div>
+            <div class="pc-row">Road trip departure: <span>Tue Apr 28, 07:00 ET</span></div>
+            <div class="pc-row">Sponsors: <span>Bauer · Gatorade</span></div>
+            <div class="ready-banner">⚡ READY FOR ATTACK</div>
+          `;
+          el.appendChild(card);
+          el.scrollTop = el.scrollHeight;
+          if (cb) setTimeout(cb, 400);
+        }, 200);
+        return;
+      }
+      typeLine(el, lines[idx++], 12, next);
+    }
+    next();
+  });
+}
+
+function startAnimation() {
+  // Reset all panes
+  ['pane1','pane2','pane3','pane4'].forEach(id => {
+    const p = document.getElementById(id);
+    p.classList.remove('visible');
+    document.getElementById(id + '-body').innerHTML = '';
+  });
+
+  setTimeout(() => {
+    runPane1(() => {
+      setTimeout(() => {
+        runPane2(() => {
+          setTimeout(() => {
+            runPane3(() => {
+              setTimeout(() => {
+                runPane4(() => {});
+              }, 400);
+            });
+          }, 400);
+        });
+      }, 400);
+    });
+  }, 300);
+}
+
+// Auto-start on load
+window.addEventListener('load', startAnimation);
+</script>
+</body>
+</html>

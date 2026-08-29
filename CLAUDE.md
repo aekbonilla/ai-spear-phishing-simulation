@@ -4,57 +4,142 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Running the lab
 
-```bash
-# Install dependencies (run once)
-pip install -r requirements.txt
+The venv runs Python 3.14. Use `venv/bin/python3` for all invocations — never the system Python.
 
-# Start all three services (ports 5001, 5002, 5003)
+```bash
+# Install / reinstall deps
+venv/bin/pip install -r requirements.txt
+
+# Wipe DB + logs + kill any running services (between recording takes)
+bash data/reset.sh
+
+# Start all three services (ports 5001 / 5002 / 5003)
 bash start.sh
 
-# Generate/preview phishing emails (no emails sent)
-python campaign/email_generator/generator.py --victims campaign/email_generator/victims_sample.csv
-
-# Send emails via SMTP (requires .env configured)
-python campaign/email_generator/generator.py --victims campaign/email_generator/victims_sample.csv --send
+# Regenerate all three sample emails (generic, AI-impersonation, AI spear-phish) in one shot
+bash regen.sh
 ```
 
-## Service ports
+Health check after `start.sh`:
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:5001/ http://127.0.0.1:5002/ http://127.0.0.1:5003/
+```
+All three should return 200 (5001 returns 302).
 
-| Port | Service | Entry point |
-|------|---------|-------------|
-| 5001 | Fake login page | `campaign/fake_login/app.py` |
-| 5002 | Phishing chatbot | `chatbot/web/app.py` |
-| 5003 | Dashboard | `dashboard/app.py` |
+## Services
 
-Logs and PID files are written to `data/logs/` by `start.sh`.
+| Port | Entry point | Branding |
+|------|-------------|----------|
+| 5001 | `campaign/fake_login/app.py` | Ottawa Centaurs Player Portal (black `#111` / crimson `#b22222`) |
+| 5002 | `chatbot/web/app.py` | Centaurs Player Support — Socket.IO bot, 5-stage state machine |
+| 5003 | `dashboard/app.py` | Dashboard + all presentation surfaces |
+
+**Dashboard routes (port 5003):**
+- `/demo` — 8-stage video deck (arrow keys advance stages)
+- `/osint` — 4-pane animated OSINT terminal
+- `/compare` — 3-way email comparison: Generic / AI Impersonation / AI Spear-Phishing
+- `/compare-human` — 2-way comparison: human email Variant A (forwarded) vs Variant B (plain)
+- `/sample/<name>` — serves static email HTML from `data/samples/`; allowlisted names: `generic_email.html`, `ai_email.html`, `human_email.html`, `human_email2.html`
+- `/data/targets/<name>/linkedin.html` — fake LinkedIn profile
+
+**Fake login routes (port 5001):**
+- `GET /track/<token>` — logs `link_clicked`, redirects to `/login/<token>`
+- `GET|POST /login/<token>` — fake login page; POST captures credentials, logs `credentials_submitted`, redirects to `/portal/<token>`
+- `GET /portal/<token>` — fake Ottawa Centaurs Player Portal dashboard (shown post-credential-capture so the victim sees a convincing confirmation)
+- `GET /pixel/<token>.png` — 1×1 tracking pixel, logs `email_opened`
 
 ## Architecture
 
-All three Flask services share a single SQLite database at `data/phishing.db`. The database layer lives in `campaign/tracker/db.py` and is the only file that knows the DB path — resolved relative to `db.py`'s own location so it works regardless of CWD.
+**Shared SQLite DB.** `data/phishing.db` is shared by all three services. The DB layer is `campaign/tracker/db.py` and is the only file that knows the path — resolved relative to its own location so it works regardless of CWD.
 
-**Data flow:**
-1. `email_generator/generator.py` reads a victim CSV, calls `add_victim()` to register targets and get unique hex tokens, then renders Jinja2 email templates with per-victim tracking URLs.
-2. When a victim clicks the link, `fake_login/app.py` receives `GET /track/<token>` (logs `link_clicked`), then serves the fake login page at `/login/<token>`.
-3. On form submit (`POST /login/<token>`), credentials are JSON-serialized and logged as a `credentials_submitted` event, then the victim is redirected to `microsoft.com`.
-4. Email opens are tracked via a 1x1 transparent PNG served at `/pixel/<token>.png` (hard-coded PNG bytes — no Pillow needed).
-5. The chatbot (`chatbot/bot/engine.py`) runs a 5-stage stateful conversation stored in a session dict (per socket). On completion it calls `add_victim()` + `log_event()` to write a `chatbot_harvest` event with email, password, and OTP.
-6. The dashboard (`dashboard/app.py`) reads all victims and events via `get_all_victims()` / `get_all_events()` and renders them; `/api/events` returns JSON.
+**`sys.path` bootstrap pattern.** Every entry-point file inserts `campaign/` into `sys.path` at module load before `from tracker.db import …`. Required because the project is run as scripts, not installed as a package. Maintain this pattern when adding new entry points.
 
-**`sys.path` bootstrap pattern:** Every app file manually inserts the `campaign/` directory into `sys.path` so `from tracker.db import ...` works without installing packages. This is done at module load time before any local imports.
+**`add_victim()` is idempotent.** Re-running the generator with the same email returns the existing token rather than creating a duplicate row. It does **not** update the name if the row already exists — so if the chatbot registers a placeholder victim before `regen.sh` runs, the name will be `Chatbot Session [...]`, not `Ilya Rozanov`. Always run `regen.sh` before interacting with the chatbot or portal.
 
-**`add_victim()` is idempotent** — re-running the generator with the same CSV reuses existing tokens rather than creating duplicates.
+**Valid event types** are gated in `tracker/db.py`'s `VALID_EVENT_TYPES`: `email_opened`, `link_clicked`, `credentials_submitted`, `chatbot_harvest`. Adding a new type requires updating that set; otherwise `log_event()` raises `ValueError`.
 
-Valid `event_type` values: `email_opened`, `link_clicked`, `credentials_submitted`, `chatbot_harvest`.
+**Portal events are never silently dropped.** `fake_login/app.py` calls `_ensure_victim(token)` before every `log_event()` call. If the token isn't in the DB, a placeholder victim row is created so the event is always captured.
 
-## SMTP configuration (`.env` at project root)
+**Chatbot input classifier.** `chatbot/bot/engine.py`'s `_classify_input()` checks for a valid email/password/OTP match *before* scanning for refusal/question keywords. Order matters — keyword checks use substring matching and will false-positive on inputs like emails that contain "no".
+
+### Email samples
+
+Five static HTML files live in `data/samples/`. The first three are generated by `regen.sh`; the last two are hand-authored display artifacts:
+
+| File | Description |
+|------|-------------|
+| `generic_email.html` | Microsoft 365 boilerplate — no personalization |
+| `ai_email.html` | Ottawa Centaurs spear-phish populated from `ai_content.json` |
+| `human_email.html` | Human-written "AI Impersonation" — intimate spouse voice + forwarded Player Ops block + CTA button |
+| `human_email2.html` | Human-written — intimate spouse voice only, plain text, no CTA (Variant B on `/compare-human`) |
+
+`human_email.html` and `human_email2.html` use an inline data-URI tracking pixel instead of a live `/pixel/` URL, so loading them in iframes never pollutes the DB with phantom `email_opened` events.
+
+### Email generation paths
+
+`campaign/email_generator/generator.py` renders one of two Jinja2 templates:
+
+- **No flag** → `email_template.html` — generic Microsoft 365 alert
+- **`--ai-json <path>`** → `email_template_ai.html` — Centaurs-branded spear-phish from pre-crafted JSON
+- **`--ai`** → calls `ai_generator.generate_spear_phish()` via Anthropic SDK (`ANTHROPIC_API_KEY` from `.env`). Caches to `data/cache/<hash>.json`.
+
+Both AI paths produce the same JSON shape: `{subject, greeting, body_p1, body_p2, cta_label, detail_line, sender_name}`.
+
+### OSINT pack convention
+
+A target's data lives at `data/targets/<name>/`:
+- `victim.csv` — single-row CSV (`name,email`) passed to `--victims`
+- `bio.txt`, `osint_summary.txt`, `tweets.json` — fed into the `--ai` prompt; generator **infers the OSINT directory from the path of `--victims`**
+- `linkedin.html` — fake LinkedIn profile
+- `ai_content.json` — pre-crafted content for `--ai-json`
+
+**Gotcha:** `dashboard/app.py` looks up the target's token with the hardcoded substring `"ilya.r.h" in v["email"]` in `api_ilya_token()`. The `/demo` Stage 5 page polls `/api/ilya_token` every 3 s client-side — no page refresh needed after `regen.sh`. When swapping targets, update that substring and the `data/targets/ilya_rozanov` paths in `demo()`, `compare()`, and `osint()`.
+
+### Persona
+
+**Ilya Rozanov** (`ilya.r.h@gmail.com`) — fictional pro hockey player, Star Centre #81, Ottawa Centaurs. Married to teammate **Shane Hollander** (#24). Husky named **Anya** who travels with them. The spear-phish lure is a pet-travel documentation deadline before an upcoming road trip.
+
+### Data flow (one full attack lifecycle)
+
+1. `regen.sh` → `generator.py` → `add_victim()` (gets/creates token) → renders emails with `/track/<token>` and `/pixel/<token>.png`.
+2. Victim opens email → `GET /pixel/<token>.png` → logs `email_opened`.
+3. Victim clicks link → `GET /track/<token>` → logs `link_clicked` → redirects to `/login/<token>`.
+4. Victim submits form → `POST /login/<token>` → logs `credentials_submitted` → redirects to `/portal/<token>` (fake Centaurs portal).
+5. Chatbot is a parallel flow: 5-stage state machine (greet → email → password → OTP → done). First valid OTP triggers one "invalid code" retry for realism. On completion `_persist_harvest()` logs `chatbot_harvest`.
+6. Dashboard reads everything via `get_all_victims()` / `get_events_for_victim()`, groups by victim, masks passwords.
+
+## Recording workflow
+
+Between takes, the correct **order** is critical:
+
+```bash
+bash data/reset.sh && bash start.sh && bash regen.sh
+```
+
+Then interact with attack surfaces in this order:
+1. Stage 5 demo deck — wait for token button to go live (polls `/api/ilya_token`)
+2. **Player Portal Login** first — submits to `/login/<token>`, redirects to `/portal/<token>`
+3. **Chatbot** second
+4. Refresh `http://127.0.0.1:5003` to see both events under **Ilya Rozanov**
+
+Running the chatbot before `regen.sh` causes the chatbot to register Ilya with a placeholder name (`Chatbot Session [...]`) that `add_victim()` will not overwrite.
+
+`regen.sh` uses `cd "$(dirname "$0")"` internally and works from any directory.
+
+The `/demo` page is the deck — arrow keys advance stages. The presentation guide (stage-by-stage DO/SAY/notes) lives at `../Presentation Guide & Script.docx`.
+
+## Environment configuration
+
+`.env` at project root:
 
 ```
+PHISHING_DOMAIN=http://127.0.0.1:5001    # Base URL embedded in generated emails
+ANTHROPIC_API_KEY=                        # Only needed for --ai (not --ai-json)
+
+# SMTP — only needed for --send
 SMTP_HOST=
 SMTP_PORT=587
 SMTP_USER=
 SMTP_PASS=
 FROM_EMAIL=
-PHISHING_DOMAIN=http://127.0.0.1:5001
 ```
-
-`PHISHING_DOMAIN` is the base URL embedded in generated emails. Set this to the address victims will reach the fake login server at (e.g., your VM's IP or controlled test domain).

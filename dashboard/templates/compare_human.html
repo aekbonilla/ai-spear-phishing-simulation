@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Human-Written Comparison — Variant A vs Variant B</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #1e1e2e; --surface: #181825; --border: #313244;
+      --text: #cdd6f4; --sub: #a6adc8; --muted: #6c7086;
+      --yellow: #f9e2af;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 2px solid var(--border);
+      padding: 16px 32px;
+      display: flex; align-items: center; gap: 16px;
+    }
+
+    header h1 { font-size: 16px; font-weight: 700; }
+
+    .badge {
+      font-size: 10px; font-weight: 800; letter-spacing: 1.5px;
+      text-transform: uppercase; padding: 3px 10px; border-radius: 20px;
+    }
+
+    .badge-yellow { background: rgba(249,226,175,.15); color: var(--yellow); }
+
+    a.back {
+      margin-left: auto; font-size: 13px; color: var(--yellow);
+      text-decoration: none; display: flex; align-items: center; gap: 6px;
+    }
+
+    /* ── Layout ── */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      padding: 24px 32px;
+    }
+
+    .col { padding: 0 12px; }
+    .col:first-child { padding-left: 0; border-right: 1px solid var(--border); }
+    .col:last-child  { padding-right: 0; }
+
+    /* ── Column header ── */
+    .col-header {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+    }
+
+    .col-type {
+      font-size: 11px; font-weight: 800; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--yellow);
+    }
+
+    /* ── Subject card ── */
+    .col-vs {
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 8px; margin-bottom: 14px;
+    }
+
+    .col-vs .vs-label {
+      font-size: 10px; font-weight: 700; letter-spacing: 1px;
+      text-transform: uppercase; margin-bottom: 4px; color: var(--yellow);
+    }
+
+    .col-vs .vs-text {
+      font-size: 14px; font-style: italic; color: var(--text); line-height: 1.4;
+    }
+
+    /* ── Email iframe ── */
+    .email-frame-wrap {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      height: 580px;
+      background: #f3f2f1;
+    }
+
+    .email-frame-wrap iframe {
+      width: 100%; height: 100%; border: none; display: block;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <span class="badge badge-yellow">Variant A · Forwarded</span>
+  <span style="color:var(--muted);font-size:12px;">vs</span>
+  <span class="badge badge-yellow">Variant B · Forwarded</span>
+  <h1>Human-Written Comparison — Ilya Rozanov</h1>
+  <a href="/demo" class="back">← Back to Demo</a>
+</header>
+
+<div class="compare-grid">
+
+  <!-- Variant A -->
+  <div class="col">
+    <div class="col-header">
+      <span class="col-type">Variant A · Forwarded</span>
+    </div>
+    <div class="col-vs">
+      <div class="vs-label">Subject line</div>
+      <div class="vs-text">"{{ subject_1 }}"</div>
+    </div>
+    <div class="email-frame-wrap">
+      <iframe src="/sample/human_email.html" title="Human-written email — Variant A"></iframe>
+    </div>
+  </div>
+
+  <!-- Variant B -->
+  <div class="col">
+    <div class="col-header">
+      <span class="col-type">Variant B · Forwarded</span>
+    </div>
+    <div class="col-vs">
+      <div class="vs-label">Subject line</div>
+      <div class="vs-text">"{{ subject_2 }}"</div>
+    </div>
+    <div class="email-frame-wrap">
+      <iframe src="/sample/human_email2.html" title="Human-written email — Variant B"></iframe>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

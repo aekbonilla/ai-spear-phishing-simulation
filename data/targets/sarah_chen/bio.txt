@@ -1,0 +1,18 @@
+Sarah Chen — IT Director, Northwind Systems
+Charlotte, NC | sarah.chen@northwindsystems.com
+
+Professional Background:
+Sarah Chen is the IT Director at Northwind Systems, a mid-market professional services firm headquartered in Charlotte, NC with approximately 400 employees. She has been with Northwind for 6 years and leads a 12-person team covering IT infrastructure, cloud operations, and cybersecurity policy.
+
+Recent Work:
+In Q1 2026, Sarah led and completed the company's full migration from on-premises Exchange Server to Microsoft 365, a 6-month project she described as "one of the most complex infrastructure changes we've tackled." She is currently in the planning stages of a hybrid Azure Active Directory rollout targeting the second half of 2026, which will involve syncing on-prem AD with Azure AD and rolling out Conditional Access policies company-wide.
+
+Certifications & Education:
+- CompTIA Security+
+- Microsoft Certified: Azure Administrator Associate (AZ-104)
+- BS in Information Technology, UNC Charlotte
+
+Known concerns (from public posts):
+- Has publicly expressed frustration with MFA fatigue / push notification spam after three staff members approved fraudulent Authenticator prompts in April 2026
+- Starting a new security awareness training program after noticing staff struggling to identify phishing emails
+- Experienced Azure portal authentication timeouts on April 10, likely tied to tenant config changes her team pushed that afternoon

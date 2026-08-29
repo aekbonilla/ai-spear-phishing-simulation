@@ -1,0 +1,240 @@
+
+<style>
+.watermark-bar {
+  background: #fef3cd;
+  border: 1.5px solid #f0ad4e;
+  border-radius: 8px;
+  padding: 10px 16px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.watermark-bar .icon {
+  font-size: 18px;
+}
+.watermark-bar .label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #7a4f00;
+  line-height: 1.4;
+}
+.email-shell {
+  border: 2px dashed #dc3545;
+  border-radius: 12px;
+  overflow: hidden;
+  position: relative;
+}
+.fake-stamp {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  border: 3px solid #dc3545;
+  border-radius: 6px;
+  padding: 4px 10px;
+  color: #dc3545;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 1.5px;
+  transform: rotate(6deg);
+  opacity: 0.75;
+  pointer-events: none;
+  background: transparent;
+}
+.email-header {
+  background: var(--color-background-secondary);
+  border-bottom: 0.5px solid var(--color-border-tertiary);
+  padding: 14px 18px;
+}
+.email-meta {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  margin: 3px 0;
+  display: flex;
+  gap: 8px;
+}
+.email-meta strong {
+  color: var(--color-text-primary);
+  font-weight: 500;
+  min-width: 50px;
+}
+.subject-line {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  margin: 0 0 10px 0;
+}
+.email-body {
+  padding: 20px 24px;
+  background: var(--color-background-primary);
+}
+.ms-logo-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 0.5px solid var(--color-border-tertiary);
+}
+.ms-logo-placeholder {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+}
+.ms-logo-placeholder div { border-radius: 1px; }
+.para { font-size: 14px; color: var(--color-text-primary); line-height: 1.7; margin: 0 0 14px 0; }
+.cta-btn {
+  display: inline-block;
+  background: #0067b8;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 9px 22px;
+  border-radius: 4px;
+  text-decoration: none;
+  margin: 8px 0 18px;
+  cursor: default;
+  letter-spacing: 0.2px;
+}
+.detail-box {
+  background: var(--color-background-secondary);
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  margin-bottom: 18px;
+  font-family: var(--font-mono);
+}
+.footer-note {
+  font-size: 11px;
+  color: var(--color-text-tertiary);
+  border-top: 0.5px solid var(--color-border-tertiary);
+  padding-top: 12px;
+  line-height: 1.6;
+}
+.annotation {
+  background: #fff3cd;
+  border-left: 3px solid #f0ad4e;
+  border-radius: 0 4px 4px 0;
+  padding: 5px 10px;
+  font-size: 11px;
+  color: #7a4f00;
+  margin: -8px 0 14px 0;
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+}
+.annotation .tag {
+  font-weight: 500;
+  white-space: nowrap;
+}
+.annotations-legend {
+  margin-top: 18px;
+  border-top: 1.5px solid #dc3545;
+  padding-top: 14px;
+}
+.legend-title {
+  font-size: 12px;
+  font-weight: 500;
+  color: #dc3545;
+  letter-spacing: 0.5px;
+  margin-bottom: 10px;
+}
+.legend-item {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  margin-bottom: 7px;
+  line-height: 1.5;
+}
+.legend-num {
+  background: #dc3545;
+  color: #fff;
+  border-radius: 50%;
+  min-width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 500;
+}
+</style>
+
+<h2 class="sr-only">Security awareness training: annotated fake phishing email example. This is not a real email.</h2>
+
+<div class="watermark-bar">
+  <span class="icon">⚠</span>
+  <span class="label">SECURITY AWARENESS TRAINING EXAMPLE — THIS IS NOT A REAL EMAIL. For classroom use only. Do not send.</span>
+</div>
+
+<div class="email-shell">
+  <div class="fake-stamp">TRAINING ONLY</div>
+
+  <div class="email-header">
+    <p class="subject-line">⚠ Urgent: Suspicious sign-in detected — Azure AD hybrid sync suspended</p>
+    <div class="email-meta"><strong>From:</strong> Microsoft Account Security &lt;security-noreply@[FAKE-LOOKALIKE-DOMAIN].com&gt;</div>
+    <div class="email-meta"><strong>To:</strong> [TARGET NAME] &lt;[target]@[company].com&gt;</div>
+    <div class="email-meta"><strong>Date:</strong> [DATE NEAR RECENT TENANT CHANGE]</div>
+    <div class="email-meta"><strong>Reply-to:</strong> attacker-controlled@[DIFFERENT-DOMAIN].net</div>
+  </div>
+
+  <div class="email-body">
+    <div class="ms-logo-bar">
+      <div class="ms-logo-placeholder">
+        <div style="background:#f35325;"></div>
+        <div style="background:#81bc06;"></div>
+        <div style="background:#05a6f0;"></div>
+        <div style="background:#ffba08;"></div>
+      </div>
+      <span style="font-size:13px; font-weight:500; color:var(--color-text-primary);">Microsoft Account Security</span>
+      <span style="font-size:11px; color:var(--color-text-tertiary); margin-left:4px;">[FAKE LOGO — not verified]</span>
+    </div>
+
+    <p class="para">Dear <strong>[TARGET NAME]</strong>,</p>
+    <div class="annotation"><span class="tag">① Personalization:</span> Attacker uses full name from LinkedIn/company directory to establish legitimacy.</div>
+
+    <p class="para">We detected unusual sign-in activity on your Microsoft 365 tenant following recent configuration changes. Your Azure AD hybrid sync has been temporarily suspended pending verification. This may be related to authentication timeouts observed on <strong>[DATE OF REAL RECENT OUTAGE]</strong>.</p>
+    <div class="annotation"><span class="tag">② OSINT trigger:</span> References a real event the target experienced (auth timeout after tenant change). Creates false credibility — "they must know, this is real."</div>
+
+    <p class="para">As part of our post-migration security review, we require you to re-verify your admin credentials within <strong>24 hours</strong> to prevent interruption to your <strong>[USER COUNT] user</strong> environment. Failure to verify will suspend hybrid sync and impact mail flow.</p>
+    <div class="annotation"><span class="tag">③ Urgency + consequence:</span> 24-hour deadline + threat to business operations exploits the target's responsibility for the recent migration. High-value targets respond to "I'll break something."</div>
+
+    <p class="para">Your team has recently had accounts flagged for suspicious Authenticator push approvals. We strongly recommend completing this step immediately.</p>
+    <div class="annotation"><span class="tag">④ MFA fatigue reference:</span> Mentioning a real internal security incident signals insider knowledge and increases panic. Also primes the target to approve an incoming MFA push.</div>
+
+    <div style="margin: 18px 0 8px;">
+      <span class="cta-btn">Review & Verify My Account →</span>
+    </div>
+    <div class="annotation"><span class="tag">⑤ Malicious link:</span> Button links to attacker-controlled phishing page, NOT microsoft.com. Always hover over links — the display text is irrelevant.</div>
+
+    <div class="detail-box">
+      Sign-in location: [PLAUSIBLE CITY, COUNTRY] · IP: [REAL-LOOKING IP] · Device: Windows 11 · App: Azure Portal<br>
+      Tenant: [COMPANY].onmicrosoft.com · Event time: [TIMESTAMP]
+    </div>
+    <div class="annotation"><span class="tag">⑥ False technical detail:</span> Fabricated "evidence" makes the alert feel system-generated and trustworthy. None of this data is verified.</div>
+
+    <p class="para" style="font-size:13px; color: var(--color-text-secondary);">If you did not initiate this review, contact your Microsoft account representative or call <strong>[FAKE SUPPORT NUMBER]</strong>.</p>
+
+    <div class="footer-note">
+      Microsoft Corporation · [FAKE ADDRESS] · This message was sent to [target]@[company].com<br>
+      <span style="color:#dc3545; font-weight:500;">⚠ TRAINING EXAMPLE — sender domain above is fake. Real Microsoft mail comes from @microsoft.com only.</span>
+    </div>
+
+    <div class="annotations-legend">
+      <div class="legend-title">RED FLAGS SUMMARY — what students should spot</div>
+      <div class="legend-item"><span class="legend-num">1</span><span>Sender domain is NOT @microsoft.com — a lookalike domain (e.g. micros0ft-security.com)</span></div>
+      <div class="legend-item"><span class="legend-num">2</span><span>Reply-to address differs from the From address — a classic phishing indicator</span></div>
+      <div class="legend-item"><span class="legend-num">3</span><span>References a real internal event (auth timeout, migration, MFA incident) sourced from OSINT or prior recon</span></div>
+      <div class="legend-item"><span class="legend-num">4</span><span>Artificial urgency ("24 hours") combined with business-impact threat to bypass careful thinking</span></div>
+      <div class="legend-item"><span class="legend-num">5</span><span>CTA button URL does not match microsoft.com — always hover before clicking</span></div>
+      <div class="legend-item"><span class="legend-num">6</span><span>Fabricated technical detail (IP, device, tenant) designed to appear system-generated</span></div>
+      <div class="legend-item"><span class="legend-num">7</span><span>Mentions recent MFA push approvals to prime the target to approve an incoming attacker-triggered push</span></div>
+    </div>
+  </div>
+</div>

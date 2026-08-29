@@ -242,6 +242,68 @@
 
     .empty-state h2 { font-size: 18px; margin-bottom: 8px; }
     .empty-state p  { font-size: 13px; }
+
+    /* ------------------------------------------------------------------ */
+    /* Presentation mode                                                    */
+    /* ------------------------------------------------------------------ */
+    .preso-btn {
+      margin-left: 12px;
+      background: transparent;
+      border: 1px solid #313244;
+      color: #6c7086;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+      letter-spacing: .5px;
+      transition: all .15s;
+    }
+
+    .preso-btn:hover { border-color: #89b4fa; color: #89b4fa; }
+
+    body.preso table  { font-size: 15px; }
+    body.preso td     { padding: 16px 14px; }
+    body.preso .stat-card .num { font-size: 40px; }
+    body.preso .stat-card .lbl { font-size: 13px; }
+    body.preso .stat-card      { min-width: 160px; padding: 20px 28px; }
+    body.preso header h1       { font-size: 22px; }
+    body.preso .tl-type        { font-size: 14px; min-width: 200px; }
+    body.preso .timeline li    { font-size: 14px; padding: 5px 0; }
+    body.preso .cred-block     { font-size: 14px; padding: 12px 16px; }
+    body.preso .pill           { font-size: 13px; padding: 4px 14px; }
+
+    .live-dot {
+      display: none;
+      width: 8px; height: 8px; border-radius: 50%; background: #f38ba8;
+      animation: pulse 1.2s infinite;
+    }
+
+    body.preso .live-dot { display: inline-block; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: .3; }
+    }
+
+    .nav-links {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-links a {
+      font-size: 12px;
+      color: #6c7086;
+      text-decoration: none;
+      padding: 4px 10px;
+      border: 1px solid #313244;
+      border-radius: 6px;
+      transition: all .15s;
+    }
+
+    .nav-links a:hover { color: #89b4fa; border-color: #89b4fa; }
   </style>
 </head>
 <body>
@@ -249,7 +311,13 @@
 <header>
   <span class="badge">Lab</span>
   <h1>Phishing Campaign Dashboard</h1>
-  <span class="refresh-note">Auto-refreshes every 30s</span>
+  <span class="live-dot"></span>
+  <div class="nav-links">
+    <a href="/demo">Demo Controller</a>
+    <a href="/compare">Compare Emails</a>
+  </div>
+  <button class="preso-btn" onclick="togglePreso()" id="presoBtn">Presentation Mode</button>
+  <span class="refresh-note" style="margin-left:8px;">Auto-refreshes every 30s</span>
 </header>
 
 <!-- -------------------------------------------------------------------- -->
@@ -380,5 +448,16 @@
   {% endif %}
 </div>
 
+<script>
+  function togglePreso() {
+    const on = document.body.classList.toggle('preso');
+    document.getElementById('presoBtn').textContent = on ? 'Exit Presentation' : 'Presentation Mode';
+    localStorage.setItem('preso', on ? '1' : '');
+  }
+  if (localStorage.getItem('preso')) {
+    document.body.classList.add('preso');
+    document.getElementById('presoBtn').textContent = 'Exit Presentation';
+  }
+</script>
 </body>
 </html>

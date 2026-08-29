@@ -33,7 +33,7 @@ if _BOT_DIR not in sys.path:
 
 from engine import get_greeting, new_session, process_message  # noqa: E402
 
-from flask import Flask, render_template  # noqa: E402
+from flask import Flask, render_template, request  # noqa: E402
 from flask_socketio import SocketIO, emit  # noqa: E402
 
 app = Flask(__name__)
@@ -62,8 +62,7 @@ def index():
 @socketio.on("connect")
 def on_connect():
     """Create a new session for this socket and send the greeting."""
-    from flask_socketio import request as sio_request  # type: ignore
-    sid = sio_request.sid
+    sid = request.sid
     session = new_session(session_id=sid)
     _sessions[sid] = session
 
@@ -74,8 +73,7 @@ def on_connect():
 @socketio.on("disconnect")
 def on_disconnect():
     """Clean up the session dict when the socket closes."""
-    from flask_socketio import request as sio_request  # type: ignore
-    sid = sio_request.sid
+    sid = request.sid
     _sessions.pop(sid, None)
 
 
@@ -87,8 +85,7 @@ def on_message(data):
     Expected payload: { "text": "<user input>" }
     Emits:            { "text": "<bot reply>", "complete": <bool> }
     """
-    from flask_socketio import request as sio_request  # type: ignore
-    sid = sio_request.sid
+    sid = request.sid
 
     user_text = ""
     if isinstance(data, dict):

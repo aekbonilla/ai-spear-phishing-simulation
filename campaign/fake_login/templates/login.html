@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sign in to your account</title>
+  <title>Ottawa Centaurs — Player Portal Sign In</title>
   <style>
     /* ------------------------------------------------------------------ */
     /* Reset / base                                                         */
@@ -174,24 +174,23 @@
 
   <div class="card">
 
-    <!-- Microsoft logo -->
+    <!-- Northwind logo -->
     <div class="ms-logo">
-      <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 21 21">
-        <rect x="1"  y="1"  width="9" height="9" fill="#f25022"/>
-        <rect x="11" y="1"  width="9" height="9" fill="#7fba00"/>
-        <rect x="1"  y="11" width="9" height="9" fill="#00a4ef"/>
-        <rect x="11" y="11" width="9" height="9" fill="#ffb900"/>
+      <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+        <rect width="32" height="32" rx="6" fill="#b22222"/>
+        <text x="16" y="22" font-family="Segoe UI,Arial,sans-serif" font-size="13"
+              font-weight="800" fill="#ffffff" text-anchor="middle">OC</text>
       </svg>
-      <span class="ms-logo-text">Microsoft</span>
+      <span class="ms-logo-text">Ottawa Centaurs</span>
     </div>
 
-    <h1>Sign in</h1>
-    <p class="subtitle">Use your Microsoft account</p>
+    <h1>Player Portal Sign In</h1>
+    <p class="subtitle">Use your Ottawa Centaurs player account</p>
 
     <form action="/login/{{ token }}" method="POST" autocomplete="off">
 
       <div class="field">
-        <label for="username">Email, phone, or Skype</label>
+        <label for="username">Email or username</label>
         <input
           type="text"
           id="username"
@@ -219,8 +218,8 @@
     </form>
 
     <div class="card-footer">
-      Don&rsquo;t have an account?
-      <a href="#">Create one!</a>
+      Need help? Contact
+      <a href="#">Centaurs Player Operations</a>
     </div>
 
   </div>

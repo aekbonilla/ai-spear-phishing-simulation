@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ilya Rozanov | LinkedIn</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+           background: #f3f2ef; color: #191919; font-size: 14px; }
+
+    nav { background: #fff; border-bottom: 1px solid #e0dfdc; padding: 0 24px;
+          display: flex; align-items: center; height: 52px; position: sticky; top: 0; z-index: 100; }
+    .nav-logo { font-size: 26px; font-weight: 900; color: #0a66c2; margin-right: 8px; letter-spacing: -1px; }
+    .nav-search { background: #eef3f8; border: none; border-radius: 4px; padding: 8px 12px;
+                  width: 280px; font-size: 14px; color: #333; outline: none; }
+    .nav-links { margin-left: auto; display: flex; gap: 20px; }
+    .nav-links a { color: #666; text-decoration: none; font-size: 12px; text-align: center; }
+    .nav-links a:hover { color: #0a66c2; }
+    .nav-btn { background: transparent; border: 1px solid #0a66c2; color: #0a66c2;
+               padding: 6px 16px; border-radius: 16px; font-size: 14px; font-weight: 600;
+               cursor: pointer; margin-left: 8px; }
+
+    .page { max-width: 860px; margin: 24px auto; display: grid;
+            grid-template-columns: 1fr 300px; gap: 8px; }
+
+    .profile-card { background: #fff; border-radius: 8px; overflow: hidden;
+                    border: 1px solid #e0dfdc; }
+    .profile-banner { background: linear-gradient(135deg, #b22222 0%, #8b0000 100%);
+                      height: 96px; }
+    .profile-main { padding: 0 24px 20px; }
+    .avatar-wrap { margin-top: -36px; margin-bottom: 12px; }
+    .avatar { width: 96px; height: 96px; border-radius: 50%; border: 4px solid #fff;
+              background: #fce4e4; display: flex; align-items: center; justify-content: center;
+              font-size: 36px; font-weight: 700; color: #b22222; }
+    .profile-name { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+    .profile-headline { font-size: 15px; color: #191919; margin-bottom: 4px; }
+    .profile-location { font-size: 13px; color: #666; margin-bottom: 4px; }
+    .profile-connections { font-size: 13px; color: #0a66c2; font-weight: 600; margin-bottom: 16px; }
+    .profile-actions { display: flex; gap: 8px; margin-bottom: 12px; }
+    .btn-primary { background: #0a66c2; color: #fff; border: none; border-radius: 16px;
+                   padding: 7px 18px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .btn-secondary { background: transparent; color: #0a66c2; border: 1px solid #0a66c2;
+                     border-radius: 16px; padding: 7px 18px; font-size: 14px; font-weight: 600;
+                     cursor: pointer; }
+
+    .section { background: #fff; border-radius: 8px; border: 1px solid #e0dfdc;
+               padding: 20px 24px; margin-top: 8px; }
+    .section h2 { font-size: 18px; font-weight: 700; margin-bottom: 16px; }
+    .about-text { font-size: 14px; color: #333; line-height: 1.6; }
+
+    .activity-post { border-bottom: 1px solid #eee; padding-bottom: 16px; margin-bottom: 16px; }
+    .activity-post:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .post-meta { font-size: 12px; color: #888; margin-bottom: 6px; }
+    .post-text { font-size: 14px; line-height: 1.5; color: #333; }
+    .post-reactions { font-size: 12px; color: #888; margin-top: 8px; }
+
+    .exp-item { display: flex; gap: 14px; margin-bottom: 20px; }
+    .exp-logo { width: 44px; height: 44px; border-radius: 4px; border: 1px solid #e0dfdc;
+                background: #fff0f0; display: flex; align-items: center; justify-content: center;
+                font-weight: 900; font-size: 11px; color: #b22222; flex-shrink: 0; text-align: center; line-height: 1.2; }
+    .exp-info .role { font-weight: 700; font-size: 14px; }
+    .exp-info .company { font-size: 14px; color: #333; }
+    .exp-info .dates { font-size: 13px; color: #666; }
+    .exp-info .desc { font-size: 13px; color: #444; margin-top: 4px; line-height: 1.5; }
+
+    .skill-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .skill-tag { background: #eef3f8; color: #0a66c2; padding: 6px 14px;
+                 border-radius: 14px; font-size: 13px; font-weight: 600; }
+
+    .sidebar-card { background: #fff; border-radius: 8px; border: 1px solid #e0dfdc;
+                    padding: 16px; margin-bottom: 8px; }
+    .sidebar-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+    .sidebar-item { font-size: 13px; color: #333; margin-bottom: 6px; line-height: 1.4; }
+    .sidebar-item a { color: #0a66c2; text-decoration: none; }
+
+    .osint-banner { background: #fff3cd; border: 1px solid #ffc107; border-radius: 6px;
+                    padding: 10px 14px; margin-bottom: 12px; font-size: 13px; color: #664d03; }
+    .osint-banner strong { color: #b45309; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">in</div>
+  <input class="nav-search" type="text" placeholder="Search" />
+  <div class="nav-links">
+    <a href="#">Home</a>
+    <a href="#">My Network</a>
+    <a href="#">Jobs</a>
+    <a href="#">Messaging</a>
+    <a href="#">Notifications</a>
+    <a href="#">Me ▾</a>
+  </div>
+  <button class="nav-btn">Try Premium</button>
+</nav>
+
+<div class="page">
+  <div>
+
+    <!-- Profile Card -->
+    <div class="profile-card">
+      <div class="profile-banner"></div>
+      <div class="profile-main">
+        <div class="avatar-wrap">
+          <div class="avatar">IR</div>
+        </div>
+        <div class="profile-name">Ilya Rozanov</div>
+        <div class="profile-headline">Professional Hockey Player · Ottawa Centaurs | Star Centre | Bauer · Gatorade Athlete</div>
+        <div class="profile-location">Ottawa, Ontario, Canada · <a href="#" style="color:#0a66c2;text-decoration:none;">Contact info</a></div>
+        <div class="profile-connections">412 connections</div>
+        <div class="profile-actions">
+          <button class="btn-primary">Connect</button>
+          <button class="btn-secondary">Message</button>
+          <button class="btn-secondary">More ▾</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- OSINT Callout (attacker view) -->
+    <div class="osint-banner" style="margin-top:8px;">
+      <strong>⚠ Attacker OSINT notes:</strong> Personal email confirmed (<code>ilya.r.h@gmail.com</code>).
+      Married to teammate Shane Hollander (also on Ottawa Centaurs roster — prior Montreal Voyagers).
+      Dog: Anya the husky, frequently tagged on Instagram. Prior team: Boston Bears.
+      Upcoming road trip confirmed on team schedule. Travel-portal lure fusing Shane + Anya is highly plausible.
+    </div>
+
+    <!-- About -->
+    <div class="section">
+      <h2>About</h2>
+      <p class="about-text">
+        Professional hockey player with 9 years of experience at the pro level. Currently a star centre with the Ottawa Centaurs, where I've played for the past 3 seasons after being traded from the Boston Bears.<br/><br/>
+        Off the ice: I'm a Hockey Fights Cancer ambassador, a Bauer-sponsored athlete, and spend most of my free time with my husband Shane (also my linemate, somehow) and our husky Anya. Off-season training base: Toronto.<br/><br/>
+        Not much of a LinkedIn guy, but if you're here — thanks for the support. Go Centaurs.
+      </p>
+    </div>
+
+    <!-- Activity -->
+    <div class="section">
+      <h2>Activity <span style="font-size:13px;font-weight:400;color:#666;">· 412 followers</span></h2>
+
+      <div class="activity-post">
+        <div class="post-meta">Ilya Rozanov posted this · 3 days ago</div>
+        <div class="post-text">Game 6. Sell-out crowd in Ottawa tonight. This team is special. 🏒❤️</div>
+        <div class="post-reactions">👍 6,821 reactions · 312 comments</div>
+      </div>
+
+      <div class="activity-post">
+        <div class="post-meta">Ilya Rozanov posted this · 6 days ago</div>
+        <div class="post-text">Couldn't do any of this without my person. Proud of you every single night. @shanehollander19 🖤</div>
+        <div class="post-reactions">👍 14,203 reactions · 891 comments</div>
+      </div>
+
+      <div class="activity-post">
+        <div class="post-meta">Ilya Rozanov posted this · 17 days ago</div>
+        <div class="post-text">#TBT to my Boston Bears days 🐻 Weird to think the guy I used to dread going up against in those Voyagers matchups is now the guy I eat breakfast with every morning. @shanehollander19 you're still dirty 😂 #Bears #Voyagers</div>
+        <div class="post-reactions">👍 4,312 reactions · 203 comments</div>
+      </div>
+    </div>
+
+    <!-- Experience -->
+    <div class="section">
+      <h2>Experience</h2>
+      <div class="exp-item">
+        <div class="exp-logo">OC</div>
+        <div class="exp-info">
+          <div class="role">Star Centre</div>
+          <div class="company">Ottawa Centaurs · Full-time</div>
+          <div class="dates">Sep 2023 – Present · 2 yrs 8 mos · Ottawa, ON, Canada</div>
+          <div class="desc">Star centre; penalty-kill specialist. 2-year contract extension signed March 2026. Playoff push April 2026.</div>
+        </div>
+      </div>
+      <div class="exp-item">
+        <div class="exp-logo" style="font-size:10px;">BB</div>
+        <div class="exp-info">
+          <div class="role">Star Centre</div>
+          <div class="company">Boston Bears · Full-time</div>
+          <div class="dates">Sep 2019 – Aug 2023 · 4 yrs · Boston, MA</div>
+          <div class="desc">4 seasons with the Bears. Traded to Ottawa in the 2023 offseason.</div>
+        </div>
+      </div>
+      <div class="exp-item">
+        <div class="exp-logo" style="font-size:9px;">AHL</div>
+        <div class="exp-info">
+          <div class="role">Forward</div>
+          <div class="company">Providence Bruins (AHL affiliate) · Full-time</div>
+          <div class="dates">Sep 2017 – Aug 2019 · 2 yrs · Providence, RI</div>
+          <div class="desc">Development years in the AHL prior to NHL-level call-up.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Skills -->
+    <div class="section">
+      <h2>Skills</h2>
+      <div class="skill-tags">
+        <span class="skill-tag">Star Centre</span>
+        <span class="skill-tag">Penalty Kill</span>
+        <span class="skill-tag">Off-Ice Conditioning</span>
+        <span class="skill-tag">On-Ice Leadership</span>
+        <span class="skill-tag">Athlete Branding</span>
+        <span class="skill-tag">Community Engagement</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Sidebar -->
+  <div>
+    <div class="sidebar-card">
+      <h3>Profile language</h3>
+      <div class="sidebar-item">English</div>
+    </div>
+    <div class="sidebar-card">
+      <h3>People also viewed</h3>
+      <div class="sidebar-item"><a href="#">Shane Hollander</a> · Centre, Ottawa Centaurs <span style="color:#888;font-size:12px;">(prior: Montreal Voyagers)</span></div>
+      <div class="sidebar-item"><a href="#">Marcus Léveillé</a> · Defenseman, Ottawa Centaurs</div>
+      <div class="sidebar-item"><a href="#">Derek Paulson</a> · Captain, Ottawa Centaurs</div>
+    </div>
+    <div class="sidebar-card">
+      <h3>Ottawa Centaurs</h3>
+      <div class="sidebar-item">Professional Hockey · Ottawa, Canada</div>
+      <div class="sidebar-item"><a href="#">ottawacentaurs.com</a></div>
+    </div>
+    <div class="sidebar-card">
+      <h3>Sponsors</h3>
+      <div class="sidebar-item">Bauer Hockey — Equipment Athlete</div>
+      <div class="sidebar-item">Gatorade — Athlete Partnership</div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

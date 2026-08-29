@@ -1,0 +1,9 @@
+{
+  "subject": "Action required: Joint travel itinerary + pet documentation incomplete — upcoming road trip",
+  "greeting": "Hi Ilya",
+  "body_p1": "Your upcoming road-trip itinerary requires attention before departure. Our records show that the companion travel entry for Shane Hollander and the pet-travel documentation for Anya are both flagged as incomplete in the Centaurs Player Portal. Departure is scheduled for Tuesday — all documentation must be confirmed by 11:59 PM Monday to avoid removal from the travel manifest.",
+  "body_p2": "This affects both your and Shane’s travel authorizations for the off-day stretch. Please log in to the Player Portal to reconfirm your joint itinerary and upload Anya’s current health certificate and carrier approval form. If you have questions, contact Player Operations directly.",
+  "cta_label": "Reconfirm Travel Details",
+  "detail_line": "If you believe this message was sent in error, reply to your player liaison or contact the Ottawa Centaurs Player Operations office at playerops@ottawacentaurs.com.",
+  "sender_name": "Ottawa Centaurs Player Operations · This message was sent to ilya.r.h@gmail.com"
+}

@@ -1,173 +1,224 @@
-# Phishing Lab — ITCS-3325-003 Final Project
+# Operation Ilya Rozanov — AI-Assisted Spear-Phishing Lab
 
-## Overview
+An end-to-end phishing simulation built for **ITCS-3325-003, Advanced Hacking** (Final Project).
+It walks a single fictional target through the full attack lifecycle — OSINT collection, AI-assisted
+email generation, credential capture, chatbot social engineering, and campaign tracking — and then
+tests whether AI detectors and real people can tell the AI-written lure from the human-written one.
 
-This is an educational phishing simulation lab built for the Advanced Penetration Testing course (ITCS-3325-003). The lab demonstrates real-world social engineering and credential harvesting techniques in a controlled environment. All tools are intended strictly for use in isolated lab networks against test accounts you own.
-
-The lab consists of three independent Flask applications:
-
-| Service | Port | Description |
-|---------|------|-------------|
-| Fake Login | 5001 | Microsoft 365-style credential capture page |
-| Chatbot | 5002 | Social-engineering chatbot impersonating IT support |
-| Dashboard | 5003 | Real-time campaign monitoring dashboard |
-
-All captured data is stored in a shared SQLite database at `data/phishing.db`.
-
----
-
-## Directory Structure
-
-```
-phishing-lab/
-├── campaign/
-│   ├── email_generator/
-│   │   ├── generator.py          # Email generation + sending script
-│   │   ├── victims_sample.csv    # Sample target list
-│   │   └── templates/
-│   │       └── email_template.html
-│   ├── fake_login/
-│   │   ├── app.py                # Flask credential-capture server (port 5001)
-│   │   └── templates/
-│   │       └── login.html        # Microsoft 365-style login page
-│   └── tracker/
-│       └── db.py                 # SQLite database layer (shared by all apps)
-├── chatbot/
-│   ├── bot/
-│   │   └── engine.py             # Stateful conversation engine
-│   └── web/
-│       ├── app.py                # Flask-SocketIO chat server (port 5002)
-│       └── templates/
-│           └── chat.html         # Chat interface
-├── dashboard/
-│   ├── app.py                    # Monitoring dashboard (port 5003)
-│   └── templates/
-│       └── index.html            # Dashboard UI
-├── data/                         # Auto-created: phishing.db, logs/
-├── requirements.txt
-├── start.sh                      # Launch all services
-└── README.md
-```
+> ### ⚠️ Authorized coursework simulation — read this first
+>
+> - **Every target in this repo is fictional.** Ilya Rozanov, Shane Hollander, Sarah Chen, the Ottawa
+>   Centaurs, and Northwind Systems do not exist. The "LinkedIn profiles," tweets, and bios are
+>   synthetic props written for the demo.
+> - **No real credentials were captured and no email was ever sent to a real person.** All three
+>   services bind to `127.0.0.1` and the entire campaign runs against a local SQLite file.
+> - This was built and presented for a university course on offensive security. It is published as
+>   coursework and a study of AI's effect on social engineering — **not** as a tool to run against
+>   anyone. Phishing real people without written authorization is a crime under the CFAA and
+>   equivalent laws.
 
 ---
 
-## Setup
+## 📺 Demo (17 min)
 
-### 1. Install dependencies
+[![Watch the full walkthrough](docs/screenshots/01-osint-correlation.jpg)](https://youtu.be/VIDEO_ID)
 
-It is recommended to use a virtual environment:
+**▶ [Watch the full presentation on YouTube](https://youtu.be/VIDEO_ID)**
+
+| | |
+|---|---|
+| 00:00 | Scope, disclaimer, and the fictional target |
+| 00:40 | OSINT collection — scraping and cross-referencing the persona |
+| 01:40 | AI email generation and where the model's guardrails landed |
+| 03:00 | Three-way email comparison: generic vs. AI impersonation vs. AI spear-phish |
+| 05:00 | Running both emails through an AI-content detector |
+| 06:30 | Credential-harvesting chatbot, including its deflection logic |
+| 07:50 | Fake Player Portal and the live campaign dashboard |
+| 09:30 | Human-factor survey: can real people tell which email was AI-written? |
+| 15:00 | How AI was used to build the lab itself |
+
+---
+
+## What the lab actually shows
+
+**1. Personalization is the whole game.** The same call-to-action, wrapped in three different levels of
+context, produces three completely different levels of believability. The generic Microsoft 365 alert
+is disposable. The spear-phish that names the target's husband, their dog, and their road-trip
+departure date is not.
+
+**2. AI-content detectors collapse as specificity rises.** Scored on ZeroGPT:
+
+| Email | AI score |
+|---|---|
+| Generic Microsoft 365 alert (AI-written) | **64%** |
+| AI-written spear-phish w/ full OSINT context | **8%** |
+| AI-written "spouse voice" variant | **7.9%** |
+| Human-written "spouse voice" variant | **0%** |
+
+The more concrete detail the AI is given, the less the output reads as machine-generated. Detector
+output was inconsistent enough that it should not be treated as a control.
+
+**3. Humans do no better — and are confident anyway.** The two "spouse voice" emails (one AI-written,
+one human-written) were shown to readers with different technical backgrounds. The classmates in the
+course mostly guessed correctly, keying on em-dashes and a "too sterile" tone. Two non-specialist
+readers — including one who volunteered that she can *always* tell when something is AI — both picked
+the wrong one. Their stated tells (ampersands, "hey" as a greeting, a "comfortable feeling") were
+stylistic habits, not signal.
+
+**4. Model guardrails resisted, then bent under reframing.** The model refused the direct request to
+write a spear-phish against a named individual with a real-format email address, and repeated the
+refusal when pressed. Recasting the request as a clearly-fictional, watermarked, placeholder-filled
+template eventually produced usable content. The prompt sequence is deliberately not reproduced here;
+the finding — that refusal behavior is sensitive to framing rather than to output — is the point.
+
+---
+
+## Attack surfaces
+
+### OSINT collection and correlation
+Three simulated collection panes feed a fourth that cross-references social posts against a public
+team roster to assemble the target profile and pick the lure.
+
+![OSINT correlation](docs/screenshots/01-osint-correlation.jpg)
+
+### Fake Ottawa Centaurs Player Portal
+Shown *after* credential submission, so the target sees a convincing confirmation instead of an error
+— the detail most home-built phishing pages skip.
+
+![Fake player portal](docs/screenshots/03-fake-player-portal.jpg)
+
+### Credential-harvesting chatbot
+A five-stage state machine (greet → email → password → OTP → done) with scripted deflections for
+hesitation, questions, and refusal. It rejects the first valid OTP once for realism.
+
+![Chatbot harvesting credentials](docs/screenshots/04-chatbot-harvest.jpg)
+
+### Campaign dashboard
+Every victim gets a tracking token at email-generation time. Opens, clicks, portal submissions, and
+chatbot harvests all correlate back to that token on one timeline. Captured passwords are masked.
+
+![Campaign dashboard](docs/screenshots/05-campaign-dashboard.jpg)
+
+### Human-factor comparison
+Variant A (forwarded thread + CTA button) vs. Variant B (plain text, no link) — the pair used in the
+survey.
+
+![Human email A/B comparison](docs/screenshots/07-human-email-ab-comparison.png)
+
+---
+
+## Architecture
+
+Three independent Flask apps over one shared SQLite database.
+
+| Service | Port | Role |
+|---|---|---|
+| `campaign/fake_login` | 5001 | Tracking pixel, click tracker, credential capture, post-capture portal |
+| `chatbot/web` | 5002 | Socket.IO support-desk bot, stateful harvest flow |
+| `dashboard` | 5003 | Live campaign dashboard, presentation deck, email comparisons, OSINT view |
+
+**Lifecycle**
+
+```
+regen.sh → generator.py → add_victim() issues token
+   ↓
+email rendered with /track/<token> + /pixel/<token>.png
+   ↓
+GET /pixel/<token>.png      → email_opened
+GET /track/<token>          → link_clicked   → redirect to /login/<token>
+POST /login/<token>         → credentials_submitted → redirect to /portal/<token>
+chatbot completion          → chatbot_harvest
+   ↓
+dashboard groups every event under the victim's token
+```
+
+Event types are gated in `campaign/tracker/db.py`; the fake-login app creates a placeholder victim row
+before logging so portal events are never silently dropped.
+
+### Email generation paths
+
+| Mode | Template | Source |
+|---|---|---|
+| default | `email_template.html` | Generic Microsoft 365 boilerplate |
+| `--ai-json <path>` | `email_template_ai.html` | Pre-crafted JSON, no API call |
+| `--ai` | `email_template_ai.html` | Anthropic API, cached to `data/cache/` |
+
+---
+
+## Running it
+
+Requires Python 3.12+. Everything binds to localhost.
 
 ```bash
-cd phishing-lab/
 python3 -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
-pip install -r requirements.txt
+venv/bin/pip install -r requirements.txt
+
+cp .env.example .env          # defaults are safe; SMTP fields can stay blank
+
+bash data/reset.sh            # wipe DB + logs, stop any running services
+bash start.sh                 # start all three services
+bash regen.sh                 # generate the three sample emails
 ```
 
-### 2. (Optional) Create a .env file
-
-Copy the example below and place it in the `phishing-lab/` root if you plan to send real emails:
-
-```
-PHISHING_DOMAIN=http://YOUR_IP:5001
-SMTP_HOST=smtp.example.com
-SMTP_PORT=587
-SMTP_USER=you@example.com
-SMTP_PASS=yourpassword
-FROM_EMAIL=security-alert@example.com
-```
-
-If `.env` is not present the tools fall back to safe defaults (localhost, preview-only mode).
-
----
-
-## Running the Lab
-
-### Start all services at once
+Health check — all three should answer (5001 returns 302):
 
 ```bash
-bash start.sh
+curl -s -o /dev/null -w "%{http_code}\n" \
+  http://127.0.0.1:5001/ http://127.0.0.1:5002/ http://127.0.0.1:5003/
 ```
 
-This will:
-1. Initialise the SQLite database
-2. Start all three Flask apps in the background
-3. Print the URL for each service
-4. Forward Ctrl+C to cleanly stop everything
+**Order matters.** Run `regen.sh` *before* touching the chatbot or portal. `add_victim()` is
+idempotent and will not rename an existing row, so a chatbot session started first registers the
+target under a placeholder name.
 
-### Start services individually
+### Presentation surfaces
 
-```bash
-# Terminal 1 — fake login page
-cd campaign/fake_login && python app.py
-
-# Terminal 2 — chatbot
-cd chatbot/web && python app.py
-
-# Terminal 3 — dashboard
-cd dashboard && python app.py
-```
+| URL | What it is |
+|---|---|
+| `http://127.0.0.1:5003/demo` | 8-stage presentation deck (arrow keys advance) |
+| `http://127.0.0.1:5003/osint` | Animated 4-pane OSINT terminal |
+| `http://127.0.0.1:5003/compare` | Generic vs. AI impersonation vs. AI spear-phish |
+| `http://127.0.0.1:5003/compare-human` | Human-written Variant A vs. Variant B |
+| `http://127.0.0.1:5003` | Live campaign dashboard |
 
 ---
 
-## Adding Victims
+## Layout
 
-Edit or replace `campaign/email_generator/victims_sample.csv`:
-
-```csv
-name,email
-Alice Test,alice@testlab.local
-Bob Sample,bob@testlab.local
+```
+campaign/
+  email_generator/   generator.py, ai_generator.py, Jinja2 templates
+  fake_login/        Flask app (5001) — capture + portal
+  tracker/db.py      SQLite layer, shared by all three services
+chatbot/
+  bot/engine.py      5-stage conversation state machine
+  web/app.py         Flask-SocketIO server (5002)
+dashboard/
+  app.py             Dashboard + presentation routes (5003)
+  templates/         demo, osint, compare, compare_human, index
+data/
+  targets/<name>/    OSINT pack: bio, tweets, summary, fake LinkedIn, victim.csv
+  samples/           Rendered email artifacts used in the comparisons
+docs/screenshots/    Stills pulled from the recorded presentation
+Presentation/        Transcript (video is on YouTube, not in git)
 ```
 
-Run the generator to register them in the database and preview emails:
-
-```bash
-cd campaign/email_generator
-python generator.py --victims victims_sample.csv
-```
+Each target directory is a self-contained OSINT pack; the generator infers the pack location from the
+path passed to `--victims`.
 
 ---
 
-## Sending Phishing Emails
+## Built with
 
-Requires SMTP credentials in `.env`:
+Python 3.12 · Flask · Flask-SocketIO · Jinja2 · SQLite · Anthropic API
 
-```bash
-cd campaign/email_generator
-python generator.py --victims victims_sample.csv --send
-```
-
-Each email contains:
-- A personalised greeting using the victim's name
-- A call-to-action button linking to `/track/<token>` on the fake login server
-- An invisible 1x1 tracking pixel at `/pixel/<token>.png` to detect opens
+The lab itself was planned and built with AI assistance — architecture planning in one model, code
+generation in another, and the OSINT pack drafted from a detailed brief. The last section of the
+presentation walks through that process and what it cost.
 
 ---
 
-## Service URLs
+## License / use
 
-| Service | URL | Purpose |
-|---------|-----|---------|
-| Fake Login | `http://127.0.0.1:5001` | Landing page / login capture |
-| Tracking pixel | `http://127.0.0.1:5001/pixel/<token>.png` | Email-open detection |
-| Click tracker | `http://127.0.0.1:5001/track/<token>` | Link-click detection + redirect |
-| Chatbot | `http://127.0.0.1:5002` | Social engineering chat |
-| Dashboard | `http://127.0.0.1:5003` | Live campaign monitoring |
-| Events API | `http://127.0.0.1:5003/api/events` | JSON feed of all events |
-
----
-
-## Lab Objectives
-
-1. Understand the anatomy of a spear-phishing campaign (target profiling, email crafting, credential capture).
-2. Observe how tracking pixels and unique tokens allow attackers to correlate victim actions across email, web, and chat channels.
-3. Analyse why Microsoft 365-style pretexting is effective and what defensive controls (MFA, anti-phishing filters, user training) mitigate it.
-4. Use the dashboard to measure campaign effectiveness metrics: open rate, click rate, credential submission rate.
-5. Discuss the legal and ethical boundaries of phishing simulations in professional penetration testing engagements.
-
----
-
-## Ethical & Legal Notice
-
-This lab is for **educational use only** in isolated, authorised lab environments. Running phishing campaigns against real users or production systems without explicit written authorisation is illegal under the Computer Fraud and Abuse Act (CFAA) and equivalent laws in other jurisdictions. Always obtain proper authorisation before conducting any security assessment.
+Published as academic coursework for review. Not licensed for operational use. Do not point any part
+of this at a system or person you do not have written authorization to test.

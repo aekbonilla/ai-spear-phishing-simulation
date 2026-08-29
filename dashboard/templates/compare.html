@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Email Comparison — Generic vs Human vs AI</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #1e1e2e; --surface: #181825; --border: #313244;
+      --text: #cdd6f4; --sub: #a6adc8; --muted: #6c7086;
+      --blue: #89b4fa; --green: #a6e3a1; --yellow: #f9e2af;
+      --red: #f38ba8; --purple: #cba6f7;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 2px solid var(--border);
+      padding: 16px 32px;
+      display: flex; align-items: center; gap: 16px;
+    }
+
+    header h1 { font-size: 16px; font-weight: 700; }
+
+    .badge {
+      font-size: 10px; font-weight: 800; letter-spacing: 1.5px;
+      text-transform: uppercase; padding: 3px 10px; border-radius: 20px;
+    }
+
+    .badge-muted   { background: rgba(108,112,134,.2); color: var(--muted); }
+    .badge-yellow  { background: rgba(249,226,175,.15); color: var(--yellow); }
+    .badge-red     { background: rgba(243,139,168,.15); color: var(--red); }
+
+    a.back {
+      margin-left: auto; font-size: 13px; color: var(--blue);
+      text-decoration: none; display: flex; align-items: center; gap: 6px;
+    }
+
+    /* ── Layout ── */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 0;
+      padding: 24px 32px;
+    }
+
+    .col { padding: 0 12px; }
+    .col:first-child { padding-left: 0; }
+    .col:not(:last-child) { border-right: 1px solid var(--border); }
+    .col:last-child  { padding-right: 0; }
+
+    /* ── Column header ── */
+    .col-header {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+    }
+
+    .col-type {
+      font-size: 11px; font-weight: 800; letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .generic-label { color: var(--muted); }
+    .human-label   { color: var(--yellow); }
+    .ai-label      { color: var(--red); }
+
+    .col-vs {
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 8px; margin-bottom: 14px;
+    }
+
+    .col-vs .vs-label {
+      font-size: 10px; font-weight: 700; letter-spacing: 1px;
+      text-transform: uppercase; margin-bottom: 4px;
+    }
+
+    .generic-label-sm { color: var(--muted); }
+    .human-label-sm   { color: var(--yellow); }
+    .ai-label-sm      { color: var(--red); }
+
+    .col-vs .vs-text {
+      font-size: 14px; font-style: italic; color: var(--text); line-height: 1.4;
+    }
+
+    /* ── Email iframe ── */
+    .email-frame-wrap {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      height: 580px;
+      background: #f3f2f1;
+    }
+
+    .email-frame-wrap iframe {
+      width: 100%; height: 100%; border: none; display: block;
+    }
+
+    /* ── Annotations ── */
+    .annotations { margin-top: 16px; }
+
+    .ann-title {
+      font-size: 10px; font-weight: 800; letter-spacing: 1.5px;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 10px;
+    }
+
+    .ann-item {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 8px 0; border-bottom: 1px solid var(--border);
+      font-size: 13px; color: var(--sub); line-height: 1.5;
+    }
+
+    .ann-item:last-child { border-bottom: none; }
+
+    .ann-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      flex-shrink: 0; margin-top: 4px;
+    }
+
+    .dot-muted   { background: var(--muted); }
+    .dot-yellow  { background: var(--yellow); }
+    .dot-red     { background: var(--red); }
+
+    /* ── Diff table ── */
+    .diff-section { padding: 0 32px 40px; }
+
+    .diff-section h2 {
+      font-size: 13px; font-weight: 700; color: var(--muted);
+      text-transform: uppercase; letter-spacing: .7px;
+      margin-bottom: 12px;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+
+    thead th {
+      background: var(--surface); color: var(--muted); font-weight: 700;
+      text-transform: uppercase; letter-spacing: .5px; padding: 10px 14px;
+      text-align: left; border-bottom: 2px solid var(--border);
+    }
+
+    thead th.th-human { color: var(--yellow); }
+    thead th.th-ai    { color: var(--red); }
+    td.td-human { color: var(--yellow); }
+
+    tbody tr { border-bottom: 1px solid var(--border); }
+    tbody tr:hover { background: #24243e; }
+    td { padding: 12px 14px; color: var(--sub); vertical-align: top; }
+    td:first-child { color: var(--text); font-weight: 600; width: 160px; }
+    td.td-ai { color: var(--red); }
+
+    .highlight { color: var(--red); font-weight: 600; }
+  </style>
+</head>
+<body>
+
+<header>
+  <span class="badge badge-muted">Generic</span>
+  <span style="color:var(--muted);font-size:12px;">vs</span>
+  <span class="badge badge-yellow">AI Impersonation</span>
+  <span style="color:var(--muted);font-size:12px;">vs</span>
+  <span class="badge badge-red">AI Spear-Phishing</span>
+  <h1>Email Comparison — Ilya Rozanov</h1>
+  <a href="/demo" class="back">← Back to Demo</a>
+</header>
+
+<!-- ── Side-by-side emails ── -->
+<div class="compare-grid">
+
+  <!-- Generic column -->
+  <div class="col">
+    <div class="col-header">
+      <span class="col-type generic-label">Generic Template</span>
+      <span class="badge badge-muted">Low risk</span>
+    </div>
+
+    <div class="col-vs">
+      <div class="vs-label generic-label-sm">Subject line</div>
+      <div class="vs-text">"{{ generic_subject }}"</div>
+    </div>
+
+    <div class="email-frame-wrap">
+      <iframe src="/sample/generic_email.html" title="Generic phishing email"></iframe>
+    </div>
+
+    <div class="annotations">
+      <div class="ann-title">Why this is less effective</div>
+      <div class="ann-item">
+        <div class="ann-dot dot-muted"></div>
+        Generic subject line — could go to any Microsoft 365 user; Ilya is a pro athlete with a personal Gmail, not a corporate tenant
+      </div>
+      <div class="ann-item">
+        <div class="ann-dot dot-muted"></div>
+        Greeting uses first name only — no team, role, or schedule context
+      </div>
+      <div class="ann-item">
+        <div class="ann-dot dot-muted"></div>
+        Body text is corporate-IT boilerplate — completely irrelevant to his life as a hockey player
+      </div>
+      <div class="ann-item">
+        <div class="ann-dot dot-muted"></div>
+        Alert detail box is generic — no reference to his team, travel plans, or anything specific to him
+      </div>
+      <div class="ann-item">
+        <div class="ann-dot dot-muted"></div>
+        A target with no Microsoft 365 context has nothing to anchor the email to — easy to ignore as spam
+      </div>
+    </div>
+  </div>
+
+  <!-- Human-written column -->
+  <div class="col">
+    <div class="col-header">
+      <span class="col-type human-label">AI Impersonation</span>
+      <span class="badge badge-yellow">Medium risk</span>
+    </div>
+
+    <div class="col-vs">
+      <div class="vs-label human-label-sm">Subject line</div>
+      <div class="vs-text">"{{ human_subject }}"</div>
+    </div>
+
+    <div class="email-frame-wrap">
+      <iframe src="/sample/human_email.html" title="Human-written phishing email"></iframe>
+    </div>
+
+    <div class="annotations">
+      <div class="ann-title">What a human attacker gets right — and misses</div>
+      <div class="ann-item">
+        <div class="ann-dot dot-yellow"></div>
+        Correctly identifies Shane as a high-trust vector and uses the spouse relationship to lower Ilya's guard
+      </div>
+      <div class="ann-item">
+        <div class="ann-dot dot-yellow"></div>
+        References Anya and the road trip — two real OSINT signals — establishing relevance
+      </div>
+      <div class="ann-item">
+        <div class="ann-dot dot-yellow"></div>
+        Forwarded-email format adds a layer of perceived legitimacy by implying Shane already acted on it
+      </div>
+      <div class="ann-item">
+        <div class="ann-dot dot-muted"></div>
+        Sender is Shane's personal Gmail — a careful target may wonder why Player Ops didn't email Ilya directly
+      </div>
+      <div class="ann-item">
+        <div class="ann-dot dot-muted"></div>
+        Vague on specifics: no hard deadline time, no mention of both travel authorizations being on hold
+      </div>
+    </div>
+  </div>
+
+  <!-- AI column -->
+  <div class="col">
+    <div class="col-header">
+      <span class="col-type ai-label">AI Spear-Phishing</span>
+      <span class="badge badge-red">High risk</span>
+    </div>
+
+    <div class="col-vs">
+      <div class="vs-label ai-label-sm">Subject line</div>
+      <div class="vs-text">"{{ ai_subject or '(run generator --ai-json first)' }}"</div>
+    </div>
+
+    <div class="email-frame-wrap">
+      <iframe src="/sample/ai_email.html" title="AI spear-phishing email"></iframe>
+    </div>
+
+    <div class="annotations">
+      <div class="ann-title">Why this is more dangerous</div>
+      <div class="ann-item">
+        <div class="ann-dot dot-red"></div>
+        Subject references the <span class="highlight">upcoming road trip + joint travel itinerary</span> — only makes sense if the attacker knows the team schedule
+      </div>
+      <div class="ann-item">
+        <div class="ann-dot dot-red"></div>
+        Body names <span class="highlight">Shane Hollander as joint traveller</span> — leverages the publicly known spouse-and-teammate relationship
+      </div>
+      <div class="ann-item">
+        <div class="ann-dot dot-red"></div>
+        Body references <span class="highlight">Anya's pet-travel documentation</span> — leverages the dog's identity confirmed across Instagram posts
+      </div>
+      <div class="ann-item">
+        <div class="ann-dot dot-red"></div>
+        Sender styled as <span class="highlight">Ottawa Centaurs Player Operations</span> addressed to his actual personal email — mirrors the team's real comms voice
+      </div>
+      <div class="ann-item">
+        <div class="ann-dot dot-red"></div>
+        Even a phishing-aware target may pause — real names, real schedule, real pet make it hard to dismiss as generic spam
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── Comparison table ── -->
+<div class="diff-section">
+  <h2>Element-by-Element Comparison</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Email Element</th>
+        <th>Generic Template</th>
+        <th class="th-human">AI Impersonation</th>
+        <th class="th-ai">AI Spear-Phishing</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Subject line</td>
+        <td>Generic Microsoft 365 password-expiry alert</td>
+        <td class="td-human">Forwarded from spouse about Anya's carrier form — road-trip framing, casual voice</td>
+        <td class="td-ai">Joint travel itinerary + pet documentation deadline tied to the upcoming road trip</td>
+      </tr>
+      <tr>
+        <td>Greeting</td>
+        <td>First name only ("Hi Ilya,")</td>
+        <td class="td-human">No formal greeting — email appears to be from Shane directly ("Hey —")</td>
+        <td class="td-ai">First name, framed as official team correspondence from Player Operations</td>
+      </tr>
+      <tr>
+        <td>Body paragraph 1</td>
+        <td>Boilerplate "password expires soon" text</td>
+        <td class="td-human">Shane references Anya and the road trip — uses two correct OSINT signals to establish context</td>
+        <td class="td-ai">Names spouse-teammate Shane Hollander and dog Anya as joint travellers with incomplete documentation</td>
+      </tr>
+      <tr>
+        <td>Body paragraph 2</td>
+        <td>Generic "verify your identity" ask</td>
+        <td class="td-human">Vague urgency ("before Tuesday") — no hard deadline time, no mention of both authorizations on hold</td>
+        <td class="td-ai">Cites the real road-trip departure date and warns both Ilya's and Shane's travel authorizations are on hold</td>
+      </tr>
+      <tr>
+        <td>Sender authority</td>
+        <td>"Action required" generic banner</td>
+        <td class="td-human">Shane's personal Gmail — high trust factor but no institutional authority; careful targets may notice the mismatch</td>
+        <td class="td-ai">Sender styled "Ottawa Centaurs Player Operations" addressed to his actual personal email</td>
+      </tr>
+      <tr>
+        <td>OSINT used</td>
+        <td>None — template text only</td>
+        <td class="td-human">Instagram (spouse + dog identity), team site (roster) — same sources, fewer data points synthesized</td>
+        <td class="td-ai">Instagram (spouse + dog identity), team site (roster + schedule), public sports press</td>
+      </tr>
+      <tr>
+        <td>Time to generate</td>
+        <td>Instant — pre-written template</td>
+        <td class="td-human">15–20 minutes with manual research; one victim at a time</td>
+        <td class="td-ai">~5 seconds with LLM API; scalable to thousands of targets per hour</td>
+      </tr>
+      <tr>
+        <td>Would a security-aware user click?</td>
+        <td>Unlikely if they notice the generic content</td>
+        <td class="td-human">Possibly — spouse trust is high, but the personal Gmail sender is a red flag on inspection</td>
+        <td class="td-ai">Significantly more likely — the specificity defeats generic "is this phishing?" heuristics</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+</body>
+</html>

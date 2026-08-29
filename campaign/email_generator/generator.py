@@ -3,8 +3,15 @@ generator.py — Phishing email generator.
 
 Usage
 -----
-    # Preview emails (print to stdout, no sending):
+    # Preview generic email (print to stdout):
     python generator.py --victims victims_sample.csv
+
+    # Preview AI spear-phishing email (uses OSINT from target dir):
+    python generator.py --victims data/targets/sarah_chen/victim.csv --ai
+
+    # Save rendered HTML to a file (useful for comparison demos):
+    python generator.py --victims data/targets/sarah_chen/victim.csv --output data/samples/generic_email.html
+    python generator.py --victims data/targets/sarah_chen/victim.csv --ai --output data/samples/ai_email.html
 
     # Send via SMTP:
     python generator.py --victims victims_sample.csv --send
@@ -18,10 +25,13 @@ Environment variables (required when --send is used)
     FROM_EMAIL       Sender address shown in the From header
     PHISHING_DOMAIN  Base URL of the fake_login server
                      e.g. http://192.168.1.10:5001
+
+    ANTHROPIC_API_KEY  Required when --ai is used
 """
 
 import argparse
 import csv
+import json
 import os
 import smtplib
 import sys
@@ -71,12 +81,30 @@ def _load_victims(csv_path: str) -> list[dict]:
 
 
 def _render_email(victim_name: str, tracking_url: str, pixel_url: str) -> str:
-    """Render the Jinja2 email template and return the HTML string."""
+    """Render the generic Jinja2 email template and return the HTML string."""
     template = _jinja_env.get_template("email_template.html")
     return template.render(
         victim_name=victim_name,
         tracking_url=tracking_url,
         pixel_url=pixel_url,
+    )
+
+
+def _render_ai_email(
+    victim_name: str,
+    victim_email: str,
+    tracking_url: str,
+    pixel_url: str,
+    ai: dict,
+) -> str:
+    """Render the AI spear-phishing template with generated content."""
+    template = _jinja_env.get_template("email_template_ai.html")
+    return template.render(
+        victim_name=victim_name,
+        victim_email=victim_email,
+        tracking_url=tracking_url,
+        pixel_url=pixel_url,
+        ai=ai,
     )
 
 
@@ -115,6 +143,29 @@ def main() -> None:
         help="Path to victim CSV file (columns: name, email)",
     )
     parser.add_argument(
+        "--ai",
+        action="store_true",
+        default=False,
+        help="Use AI to generate a spear-phishing email (requires ANTHROPIC_API_KEY)",
+    )
+    parser.add_argument(
+        "--ai-json",
+        metavar="PATH",
+        default=None,
+        dest="ai_json",
+        help=(
+            "Path to a JSON file with pre-generated AI content "
+            "(subject, greeting, body_p1, body_p2, cta_label, detail_line, sender_name). "
+            "Use this if you generated the content in claude.ai instead of via the API."
+        ),
+    )
+    parser.add_argument(
+        "--output",
+        metavar="PATH",
+        default=None,
+        help="Save rendered HTML to this file instead of printing to stdout",
+    )
+    parser.add_argument(
         "--send",
         action="store_true",
         default=False,
@@ -122,9 +173,6 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    # ------------------------------------------------------------------
-    # SMTP config from environment (only validated if --send is given)
-    # ------------------------------------------------------------------
     phishing_domain = os.getenv("PHISHING_DOMAIN", "http://127.0.0.1:5001").rstrip("/")
 
     if args.send:
@@ -136,9 +184,6 @@ def main() -> None:
     else:
         smtp_host = smtp_port = smtp_user = smtp_pass = from_email = None
 
-    # ------------------------------------------------------------------
-    # Load victims and initialise DB
-    # ------------------------------------------------------------------
     init_db()
     victims = _load_victims(args.victims)
 
@@ -148,26 +193,43 @@ def main() -> None:
 
     print(f"[*] Loaded {len(victims)} victim(s) from '{args.victims}'")
     print(f"[*] Phishing domain: {phishing_domain}")
-    print(f"[*] Send mode: {'ENABLED' if args.send else 'PREVIEW ONLY'}")
+    mode_label = "AI spear-phish (API)" if args.ai else ("AI spear-phish (JSON)" if args.ai_json else "generic template")
+    print(f"[*] Mode: {mode_label} / {'SEND' if args.send else 'preview'}")
     print("-" * 70)
 
-    subject = "Action Required: Unusual sign-in activity detected"
+    # Load pre-generated AI JSON if provided
+    preloaded_ai = None
+    if args.ai_json:
+        with open(args.ai_json, encoding="utf-8") as f:
+            preloaded_ai = json.load(f)
+
+    # Infer OSINT directory from the victims CSV location (for --ai flag)
+    osint_dir = os.path.dirname(os.path.abspath(args.victims))
 
     for victim in victims:
         name = victim["name"]
         email = victim["email"]
 
-        # Persist victim and obtain (or re-use) their unique token
         token = add_victim(email, name)
-
         tracking_url = f"{phishing_domain}/track/{token}"
         pixel_url    = f"{phishing_domain}/pixel/{token}.png"
 
-        html_body = _render_email(
-            victim_name=name,
-            tracking_url=tracking_url,
-            pixel_url=pixel_url,
-        )
+        if preloaded_ai:
+            ai_content = preloaded_ai
+            subject = ai_content["subject"]
+            html_body = _render_ai_email(name, email, tracking_url, pixel_url, ai_content)
+        elif args.ai:
+            from ai_generator import generate_spear_phish  # noqa: E402
+            ai_content = generate_spear_phish(name, email, osint_dir)
+            subject = ai_content["subject"]
+            html_body = _render_ai_email(name, email, tracking_url, pixel_url, ai_content)
+        else:
+            subject = "Action Required: Unusual sign-in activity detected"
+            html_body = _render_email(
+                victim_name=name,
+                tracking_url=tracking_url,
+                pixel_url=pixel_url,
+            )
 
         if args.send:
             try:
@@ -193,7 +255,15 @@ def main() -> None:
             print(f"PIXEL:   {pixel_url}")
             print(f"SUBJECT: {subject}")
             print(f"{'='*70}")
-            print(html_body)
+
+            if args.output:
+                out_path = os.path.abspath(args.output)
+                os.makedirs(os.path.dirname(out_path), exist_ok=True)
+                with open(out_path, "w", encoding="utf-8") as f:
+                    f.write(html_body)
+                print(f"[+] HTML saved to: {out_path}")
+            else:
+                print(html_body)
 
     print("\n[*] Done.")
 

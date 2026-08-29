@@ -1,0 +1,27 @@
+TARGET: Sarah Chen
+TITLE: IT Director
+COMPANY: Northwind Systems, Charlotte NC (400 employees, professional services)
+WORK EMAIL: sarah.chen@northwindsystems.com (confirmed — company pattern: first.last@northwindsystems.com)
+LOCATION: Charlotte, NC — travel to Raleigh and Atlanta client sites
+LINKEDIN: https://linkedin.com/in/sarah-chen-itd (312 connections)
+
+LinkedIn Headline: IT Director @ Northwind Systems | Microsoft 365 | Azure | Zero Trust
+
+Recent LinkedIn Activity:
+- "6 months of planning, 3 weeks of execution — proud of the team for pulling off a seamless Exchange → M365 migration." [April 28, 2026]
+- Shared article: "Zero Trust Architecture in Hybrid Cloud Environments" from Microsoft Tech Community [April 20, 2026]
+- Commented on thread: "MFA fatigue attacks are no joke. We had three users approve fraudulent Authenticator prompts this month. Number matching is now mandatory." [April 22, 2026]
+
+Technical Environment (from public posts + company job listings):
+- Microsoft 365 (Teams, Exchange Online, SharePoint) — recently migrated
+- Azure Active Directory — hybrid sync rollout planned for H2 2026
+- Conditional Access policies being redesigned
+- On-prem: Active Directory (Windows Server 2022), VMware vSphere cluster
+- Security stack: Defender for Business, Intune MDM
+
+Attack Surface Notes:
+- She just migrated to M365 — staff are still adjusting; account security alerts would feel timely
+- She is aware of MFA fatigue but her company JUST had incidents — ironically makes her primed to act on a Microsoft security email
+- Azure AD hybrid sync starting = account configuration changes expected = "verify your account" is plausible
+- She experienced Azure authentication timeouts April 10, making "sign-in anomaly" messaging very believable
+- She's building a phishing awareness program — confidence in her own ability to spot fakes may lower guard

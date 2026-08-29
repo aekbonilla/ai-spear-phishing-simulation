@@ -1,0 +1,37 @@
+[
+  {
+    "date": "2026-04-28",
+    "platform": "LinkedIn",
+    "text": "6 months of planning, 3 weeks of execution — proud of the team for pulling off a seamless Exchange → M365 migration for 400 users. Zero help desk escalations on cutover day. Now on to Azure AD hybrid sync...",
+    "likes": 47,
+    "comments": 12
+  },
+  {
+    "date": "2026-04-22",
+    "platform": "LinkedIn",
+    "text": "MFA fatigue attacks are no joke. We had three users approve fraudulent Microsoft Authenticator push notifications this month before anyone caught it. Number matching is now mandatory across the org. Please, everyone — check the number on screen before you approve.",
+    "likes": 89,
+    "comments": 23
+  },
+  {
+    "date": "2026-04-20",
+    "platform": "LinkedIn",
+    "text": "Good read on Zero Trust in hybrid cloud. We're about to start our Azure AD Connect rollout and this is exactly the architectural mindset I want the team in. Conditional Access first, then we layer in identity governance.",
+    "likes": 31,
+    "comments": 6
+  },
+  {
+    "date": "2026-04-15",
+    "platform": "Twitter/X",
+    "text": "Reminder to self: conditional access policies don't protect you if your users can't recognize a phishing email. Kicking off a new awareness training program next week. Going to make it actually engaging this time.",
+    "likes": 14,
+    "comments": 3
+  },
+  {
+    "date": "2026-04-10",
+    "platform": "Twitter/X",
+    "text": "Azure portal throwing authentication timeouts tonight for half my team. Anyone else? Pretty sure it's related to the tenant config changes we pushed this afternoon. Logging a ticket with MS support.",
+    "likes": 8,
+    "comments": 7
+  }
+]

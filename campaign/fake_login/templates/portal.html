@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ottawa Centaurs — Player Portal</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --red:    #b22222;
+      --red-dk: #8b0000;
+      --black:  #111111;
+      --bg:     #f4f4f4;
+      --white:  #ffffff;
+      --border: #e0e0e0;
+      --sub:    #555555;
+      --green:  #2e7d32;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--black);
+      min-height: 100vh;
+    }
+
+    /* ── Top Nav ── */
+    .topnav {
+      background: var(--black);
+      height: 58px;
+      display: flex;
+      align-items: center;
+      padding: 0 28px;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 3px solid var(--red);
+    }
+
+    .nav-logo {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--red);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Centaur SVG icon */
+    .nav-logo svg { display: block; }
+
+    .nav-title {
+      font-size: 15px; font-weight: 700; color: var(--white);
+      letter-spacing: .3px;
+    }
+
+    .nav-sub {
+      font-size: 11px; color: rgba(255,255,255,.45);
+      font-weight: 400; margin-left: 4px;
+    }
+
+    .nav-user {
+      margin-left: auto;
+      display: flex; align-items: center; gap: 10px;
+    }
+
+    .nav-avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--red);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 13px; color: var(--white);
+    }
+
+    .nav-name {
+      font-size: 13px; color: rgba(255,255,255,.85); font-weight: 600;
+    }
+
+    .nav-number {
+      font-size: 11px; color: rgba(255,255,255,.4);
+    }
+
+    /* ── Layout ── */
+    .layout {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      min-height: calc(100vh - 58px);
+    }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      background: var(--black);
+      padding: 24px 0;
+      border-right: 1px solid #222;
+    }
+
+    .sidebar-section {
+      font-size: 10px; font-weight: 700; color: rgba(255,255,255,.25);
+      letter-spacing: 1.5px; text-transform: uppercase;
+      padding: 0 20px; margin: 20px 0 6px;
+    }
+
+    .sidebar-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 20px; font-size: 13px; color: rgba(255,255,255,.6);
+      cursor: pointer; border-left: 3px solid transparent;
+      transition: all .15s;
+    }
+
+    .sidebar-item:hover { background: rgba(255,255,255,.05); color: var(--white); }
+
+    .sidebar-item.active {
+      background: rgba(178,34,34,.15);
+      border-left-color: var(--red);
+      color: var(--white);
+    }
+
+    .sidebar-icon { font-size: 15px; width: 18px; text-align: center; }
+
+    /* ── Main content ── */
+    .main {
+      padding: 28px 32px;
+      max-width: 900px;
+    }
+
+    .page-header {
+      margin-bottom: 24px;
+    }
+
+    .page-header h1 {
+      font-size: 22px; font-weight: 700; color: var(--black);
+    }
+
+    .page-header p {
+      font-size: 13px; color: var(--sub); margin-top: 4px;
+    }
+
+    /* ── Alert banner ── */
+    .alert-resolved {
+      background: #e8f5e9;
+      border: 1px solid #a5d6a7;
+      border-left: 4px solid var(--green);
+      border-radius: 6px;
+      padding: 12px 18px;
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 24px;
+      font-size: 13px; color: #1b5e20;
+    }
+
+    .alert-icon { font-size: 18px; }
+
+    /* ── Cards ── */
+    .card-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .card-full { grid-column: 1 / -1; }
+
+    .card-header {
+      background: var(--black);
+      padding: 10px 18px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .card-header h2 {
+      font-size: 12px; font-weight: 700; color: var(--white);
+      letter-spacing: .5px; text-transform: uppercase;
+    }
+
+    .card-badge {
+      font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 20px;
+      letter-spacing: .5px; text-transform: uppercase;
+    }
+
+    .badge-red   { background: rgba(178,34,34,.2); color: var(--red); }
+    .badge-green { background: rgba(46,125,50,.2); color: var(--green); }
+    .badge-gray  { background: rgba(0,0,0,.08); color: var(--sub); }
+
+    .card-body { padding: 18px; }
+
+    /* ── Doc status list ── */
+    .doc-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .doc-row:last-child { border-bottom: none; }
+
+    .doc-label { color: var(--black); font-weight: 600; }
+    .doc-sub { font-size: 11px; color: var(--sub); margin-top: 2px; }
+
+    .status-ok   { color: var(--green); font-weight: 700; font-size: 12px; }
+    .status-pend { color: #f57c00;      font-weight: 700; font-size: 12px; }
+
+    /* ── Travel list ── */
+    .travel-row {
+      display: flex; align-items: center; gap: 14px;
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .travel-row:last-child { border-bottom: none; }
+
+    .travel-date {
+      min-width: 54px; text-align: center;
+      background: var(--red); color: var(--white);
+      border-radius: 6px; padding: 6px 4px;
+      font-size: 11px; font-weight: 700; line-height: 1.3;
+    }
+
+    .travel-city { font-weight: 600; color: var(--black); }
+    .travel-detail { font-size: 11px; color: var(--sub); }
+
+    .travel-tag {
+      margin-left: auto; font-size: 10px; font-weight: 700;
+      padding: 2px 8px; border-radius: 20px;
+    }
+
+    /* ── Announcement ── */
+    .ann-row {
+      padding: 12px 0; border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .ann-row:last-child { border-bottom: none; }
+
+    .ann-title { font-weight: 600; color: var(--black); margin-bottom: 3px; }
+    .ann-body  { color: var(--sub); line-height: 1.5; }
+    .ann-meta  { font-size: 11px; color: #aaa; margin-top: 4px; }
+
+    /* ── Stat bar ── */
+    .stat-bar {
+      display: flex; gap: 16px; margin-bottom: 24px;
+    }
+
+    .stat {
+      background: var(--white); border: 1px solid var(--border);
+      border-radius: 8px; padding: 14px 20px; flex: 1; text-align: center;
+    }
+
+    .stat-num { font-size: 28px; font-weight: 800; color: var(--red); line-height: 1; }
+    .stat-label { font-size: 11px; color: var(--sub); margin-top: 4px; }
+  </style>
+</head>
+<body>
+
+<!-- Top Nav -->
+<nav class="topnav">
+  <div class="nav-logo">
+    <!-- Centaur silhouette SVG -->
+    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 64 64" fill="white">
+      <!-- Horse body -->
+      <ellipse cx="38" cy="44" rx="18" ry="10" />
+      <!-- Horse legs -->
+      <rect x="22" y="50" width="5" height="10" rx="2"/>
+      <rect x="31" y="52" width="5" height="8"  rx="2"/>
+      <rect x="46" y="50" width="5" height="10" rx="2"/>
+      <rect x="38" y="52" width="5" height="8"  rx="2"/>
+      <!-- Human torso -->
+      <rect x="26" y="28" width="14" height="16" rx="3"/>
+      <!-- Head -->
+      <circle cx="33" cy="22" r="8"/>
+      <!-- Arm left -->
+      <rect x="16" y="29" width="12" height="5" rx="2" transform="rotate(-20 16 29)"/>
+      <!-- Arm right -->
+      <rect x="36" y="29" width="12" height="5" rx="2" transform="rotate(20 36 29)"/>
+    </svg>
+  </div>
+  <div>
+    <span class="nav-title">Ottawa Centaurs</span>
+    <span class="nav-sub">Player Portal</span>
+  </div>
+  <div class="nav-user">
+    <div class="nav-avatar">IR</div>
+    <div>
+      <div class="nav-name">Ilya Rozanov</div>
+      <div class="nav-number">Centre · #81</div>
+    </div>
+  </div>
+</nav>
+
+<!-- Layout -->
+<div class="layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-section">Main</div>
+    <div class="sidebar-item active"><span class="sidebar-icon">🏠</span> Dashboard</div>
+    <div class="sidebar-item"><span class="sidebar-icon">📅</span> Schedule</div>
+    <div class="sidebar-item"><span class="sidebar-icon">✈️</span> Travel &amp; Logistics</div>
+    <div class="sidebar-item"><span class="sidebar-icon">📄</span> Documents</div>
+
+    <div class="sidebar-section">Team</div>
+    <div class="sidebar-item"><span class="sidebar-icon">👥</span> Roster</div>
+    <div class="sidebar-item"><span class="sidebar-icon">📢</span> Announcements</div>
+    <div class="sidebar-item"><span class="sidebar-icon">🏆</span> Stats</div>
+
+    <div class="sidebar-section">Account</div>
+    <div class="sidebar-item"><span class="sidebar-icon">⚙️</span> Settings</div>
+    <div class="sidebar-item"><span class="sidebar-icon">↩️</span> Sign Out</div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+
+    <div class="page-header">
+      <h1>Welcome back, Ilya.</h1>
+      <p>Ottawa Centaurs Player Portal · Season 2025–26</p>
+    </div>
+
+    <!-- Resolved alert -->
+    <div class="alert-resolved">
+      <span class="alert-icon">✅</span>
+      <div>
+        <strong>Pet travel documentation verified.</strong>
+        Anya's health certificate and carrier approval form have been linked to your account.
+        Your travel authorization for the upcoming road trip is confirmed.
+      </div>
+    </div>
+
+    <!-- Stat bar -->
+    <div class="stat-bar">
+      <div class="stat">
+        <div class="stat-num">81</div>
+        <div class="stat-label">Jersey</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">28</div>
+        <div class="stat-label">Goals</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">41</div>
+        <div class="stat-label">Assists</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">3</div>
+        <div class="stat-label">Road Games</div>
+      </div>
+    </div>
+
+    <div class="card-grid">
+
+      <!-- Pet Travel Documentation -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Pet Travel Documentation</h2>
+          <span class="card-badge badge-green">All Clear</span>
+        </div>
+        <div class="card-body">
+          <div class="doc-row">
+            <div>
+              <div class="doc-label">Anya — Siberian Husky</div>
+              <div class="doc-sub">Registered traveller · Account: ilya.r.h@gmail.com</div>
+            </div>
+            <span class="status-ok">✓ Verified</span>
+          </div>
+          <div class="doc-row">
+            <div>
+              <div class="doc-label">Health Certificate</div>
+              <div class="doc-sub">Issued Apr 18, 2026 · Exp. Oct 18, 2026</div>
+            </div>
+            <span class="status-ok">✓ On file</span>
+          </div>
+          <div class="doc-row">
+            <div>
+              <div class="doc-label">Carrier Approval Form</div>
+              <div class="doc-sub">Centaurs Player Operations · Apr 21, 2026</div>
+            </div>
+            <span class="status-ok">✓ Approved</span>
+          </div>
+          <div class="doc-row">
+            <div>
+              <div class="doc-label">Joint Traveller — Shane Hollander #24</div>
+              <div class="doc-sub">Co-registrant on travel manifest</div>
+            </div>
+            <span class="status-ok">✓ Confirmed</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Upcoming Travel -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Upcoming Road Trip</h2>
+          <span class="card-badge badge-red">Apr 28 – May 3</span>
+        </div>
+        <div class="card-body">
+          <div class="travel-row">
+            <div class="travel-date">APR<br/>28</div>
+            <div>
+              <div class="travel-city">Departure — Ottawa</div>
+              <div class="travel-detail">07:00 ET · Charter · Ottawa International</div>
+            </div>
+            <span class="travel-tag badge-gray">Transit</span>
+          </div>
+          <div class="travel-row">
+            <div class="travel-date">APR<br/>29</div>
+            <div>
+              <div class="travel-city">@ Boston Bears</div>
+              <div class="travel-detail">TD Garden · 19:00 ET</div>
+            </div>
+            <span class="travel-tag badge-red">Game</span>
+          </div>
+          <div class="travel-row">
+            <div class="travel-date">MAY<br/>01</div>
+            <div>
+              <div class="travel-city">@ New York</div>
+              <div class="travel-detail">19:30 ET</div>
+            </div>
+            <span class="travel-tag badge-red">Game</span>
+          </div>
+          <div class="travel-row">
+            <div class="travel-date">MAY<br/>03</div>
+            <div>
+              <div class="travel-city">@ Philadelphia</div>
+              <div class="travel-detail">18:00 ET</div>
+            </div>
+            <span class="travel-tag badge-red">Game</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Team Announcements -->
+      <div class="card card-full">
+        <div class="card-header">
+          <h2>Team Announcements</h2>
+        </div>
+        <div class="card-body">
+          <div class="ann-row">
+            <div class="ann-title">Road trip charter details now available</div>
+            <div class="ann-body">Departure manifests and hotel assignments for the Apr 28 road trip have been uploaded to the Travel &amp; Logistics section. All players and designated companions are confirmed.</div>
+            <div class="ann-meta">Player Operations · Apr 22, 2026</div>
+          </div>
+          <div class="ann-row">
+            <div class="ann-title">Practice schedule — Apr 25 &amp; 26</div>
+            <div class="ann-body">Morning skate both days at 09:30. Full gear required Apr 26. Media availability follows the Apr 26 session.</div>
+            <div class="ann-meta">Coaching Staff · Apr 21, 2026</div>
+          </div>
+          <div class="ann-row">
+            <div class="ann-title">Reminder: pet-travel documentation deadline</div>
+            <div class="ann-body">All pet-travel documentation must be verified in the Player Portal before Apr 27 at 23:59. Players with incomplete files will have travel authorization placed on hold pending review.</div>
+            <div class="ann-meta">Player Operations · Apr 19, 2026</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+</div>
+
+</body>
+</html>

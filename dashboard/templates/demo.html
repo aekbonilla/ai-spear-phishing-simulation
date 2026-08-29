@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Operation Ilya Rozanov — Demo</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #1e1e2e;
+      --surface: #181825;
+      --surface2: #24243e;
+      --border:  #313244;
+      --text:    #cdd6f4;
+      --sub:     #a6adc8;
+      --muted:   #6c7086;
+      --blue:    #89b4fa;
+      --green:   #a6e3a1;
+      --yellow:  #f9e2af;
+      --red:     #f38ba8;
+      --purple:  #cba6f7;
+      --teal:    #94e2d5;
+    }
+
+    html, body { height: 100%; }
+
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ── Top bar ── */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 2px solid var(--border);
+      padding: 12px 28px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .codename {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: var(--red);
+      text-transform: uppercase;
+    }
+
+    .stage-counter {
+      font-size: 12px;
+      color: var(--muted);
+      margin-left: auto;
+    }
+
+    .stage-counter span { color: var(--text); font-weight: 700; }
+
+    .dots { display: flex; gap: 6px; align-items: center; }
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--border); transition: background .2s;
+    }
+    .dot.active { background: var(--blue); }
+    .dot.done   { background: var(--muted); }
+
+    /* ── Main content ── */
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 32px 48px 16px;
+    }
+
+    .stage { display: none; }
+    .stage.active { display: block; }
+
+    .stage-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 8px;
+    }
+
+    .stage-title {
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.15;
+      margin-bottom: 24px;
+    }
+
+    /* ── Cards & grids ── */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+
+    .card-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .card-body {
+      font-size: 13px;
+      color: var(--sub);
+      line-height: 1.6;
+    }
+
+    /* ── Posts ── */
+    .tweet-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 10px;
+    }
+
+    .tweet-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .tweet-text { font-size: 14px; color: var(--sub); line-height: 1.5; }
+
+    /* ── Attack surface ── */
+    .attack-box {
+      background: rgba(243,139,168,.06);
+      border: 1px solid rgba(243,139,168,.3);
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-top: 16px;
+    }
+
+    .attack-box .attack-label {
+      font-size: 10px; font-weight: 800; letter-spacing: 1.5px;
+      text-transform: uppercase; color: var(--red); margin-bottom: 10px;
+    }
+
+    .attack-box ul { list-style: none; }
+
+    .attack-box li {
+      font-size: 13px; color: var(--sub); padding: 4px 0;
+      padding-left: 20px; position: relative; line-height: 1.5;
+    }
+
+    .attack-box li::before {
+      content: "▶"; position: absolute; left: 0;
+      color: var(--red); font-size: 10px; top: 5px;
+    }
+
+    /* ── Subject comparison ── */
+    .subject-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+
+    .subject-box {
+      border-radius: 8px;
+      padding: 14px 18px;
+    }
+
+    .subject-box.generic {
+      background: rgba(108,112,134,.1);
+      border: 1px solid var(--border);
+    }
+
+    .subject-box.ai {
+      background: rgba(243,139,168,.06);
+      border: 1px solid rgba(243,139,168,.3);
+    }
+
+    .subject-box .sb-label {
+      font-size: 10px; font-weight: 800; letter-spacing: 1.5px;
+      text-transform: uppercase; margin-bottom: 8px;
+    }
+
+    .subject-box.generic .sb-label { color: var(--muted); }
+    .subject-box.ai      .sb-label { color: var(--red); }
+
+    .subject-box .sb-text {
+      font-size: 14px; color: var(--text); line-height: 1.4; font-style: italic;
+    }
+
+    /* ── Action checklist ── */
+    .checklist { list-style: none; }
+
+    .checklist li {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 6px 0; font-size: 14px; color: var(--sub); line-height: 1.4;
+    }
+
+    .checklist li .check-icon {
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--border); flex-shrink: 0; margin-top: 1px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px;
+    }
+
+    /* ── Big action buttons ── */
+    .btn-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+
+    .btn {
+      padding: 12px 24px; border-radius: 8px; font-size: 14px; font-weight: 700;
+      text-decoration: none; cursor: pointer; border: none; display: inline-flex;
+      align-items: center; gap: 8px; transition: opacity .15s;
+    }
+
+    .btn:hover { opacity: .85; }
+
+    .btn-blue   { background: var(--blue);   color: #1e1e2e; }
+    .btn-red    { background: var(--red);    color: #1e1e2e; }
+    .btn-green  { background: var(--green);  color: #1e1e2e; }
+    .btn-purple { background: var(--purple); color: #1e1e2e; }
+    .btn-teal   { background: var(--teal);   color: #1e1e2e; }
+    .btn-ghost  { background: transparent; color: var(--text); border: 1px solid var(--border); }
+
+    /* ── Module badge ── */
+    .module-badge {
+      display: inline-block; background: rgba(137,180,250,.12);
+      border: 1px solid rgba(137,180,250,.3); color: var(--blue);
+      font-size: 11px; font-weight: 700; padding: 3px 10px;
+      border-radius: 20px; letter-spacing: .5px;
+    }
+
+    /* ── Ethics box ── */
+    .ethics-box {
+      background: rgba(166,227,161,.05);
+      border: 1px solid rgba(166,227,161,.25);
+      border-radius: 8px;
+      padding: 14px 18px;
+      font-size: 13px;
+      color: var(--sub);
+      line-height: 1.6;
+      margin-top: 16px;
+    }
+
+    .ethics-box strong { color: var(--green); }
+
+    /* ── Prompt display ── */
+    .prompt-box {
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 20px;
+      font-family: "Cascadia Code", "Fira Code", monospace;
+      font-size: 12px;
+      color: #c9d1d9;
+      line-height: 1.7;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .prompt-box .ph { color: #58a6ff; }
+    .prompt-box .kw { color: #ff7b72; }
+
+    /* ── Profile hero ── */
+    .profile-hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 22px;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .avatar-demo {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: rgba(243,139,168,.15);
+      border: 2px solid var(--red);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 800; color: var(--red);
+      flex-shrink: 0;
+    }
+
+    .profile-meta .name { font-size: 18px; font-weight: 700; color: var(--text); }
+    .profile-meta .role { font-size: 13px; color: var(--sub); margin-top: 2px; }
+    .profile-meta .email {
+      font-family: monospace; font-size: 12px;
+      color: var(--blue); margin-top: 6px;
+      background: rgba(137,180,250,.08);
+      padding: 2px 8px; border-radius: 4px; display: inline-block;
+    }
+
+    /* ── Token display ── */
+    .token-box {
+      font-family: monospace; font-size: 13px; color: var(--blue);
+      background: rgba(137,180,250,.08); border: 1px solid rgba(137,180,250,.2);
+      padding: 10px 14px; border-radius: 6px; word-break: break-all;
+      margin-top: 8px;
+    }
+
+    /* ── Stage 1 title card ── */
+    .title-card {
+      text-align: center;
+      padding: 20px 0 10px;
+    }
+
+    .title-card .op-name {
+      font-size: 52px; font-weight: 900; letter-spacing: -1px;
+      color: var(--text); line-height: 1;
+    }
+
+    .title-card .op-name span { color: var(--red); }
+
+    .title-card .tagline {
+      font-size: 16px; color: var(--sub); margin-top: 10px; margin-bottom: 24px;
+    }
+
+    .time-breakdown {
+      display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 16px;
+    }
+
+    .time-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 6px 16px;
+      font-size: 12px;
+      color: var(--sub);
+    }
+
+    .time-pill span { color: var(--text); font-weight: 700; }
+
+    /* ── Bottom nav ── */
+    .bottombar {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .nav-hint { font-size: 11px; color: var(--muted); margin-right: auto; }
+
+    .nav-btn {
+      padding: 8px 20px; border-radius: 6px; font-size: 13px; font-weight: 700;
+      cursor: pointer; border: none; transition: opacity .15s;
+    }
+
+    .nav-btn:hover { opacity: .8; }
+
+    .nav-prev { background: var(--surface2); color: var(--sub); border: 1px solid var(--border); }
+    .nav-next { background: var(--blue); color: #1e1e2e; }
+    .nav-next:disabled { opacity: .35; cursor: default; }
+    .nav-prev:disabled { opacity: .35; cursor: default; }
+
+    /* survey placeholder */
+    .survey-placeholder {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 200px;
+      background: var(--surface);
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      color: var(--muted);
+      font-size: 14px;
+      gap: 8px;
+    }
+
+    .survey-placeholder .icon { font-size: 36px; }
+
+    /* ── AI Built This stage ── */
+    .ai-built-item {
+      display: flex; gap: 16px; align-items: flex-start;
+      padding: 16px 0; border-bottom: 1px solid var(--border);
+    }
+    .ai-built-item:last-child { border-bottom: none; }
+    .ai-built-num {
+      font-size: 28px; font-weight: 900; color: var(--purple);
+      line-height: 1; flex-shrink: 0; width: 36px;
+    }
+    .ai-built-title { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .ai-built-body  { font-size: 13px; color: var(--sub); line-height: 1.6; }
+  </style>
+</head>
+<body>
+
+<!-- ── Top bar ── -->
+<div class="topbar">
+  <span class="codename">Operation Ilya Rozanov</span>
+  <div class="dots" id="dots"></div>
+  <span class="stage-counter">Stage <span id="stage-num">1</span> / 8</span>
+</div>
+
+<!-- ── Content ── -->
+<div class="content">
+
+  <!-- ────────────────────────────────────────────────────── -->
+  <!-- Stage 1: Operational Briefing                          -->
+  <!-- ────────────────────────────────────────────────────── -->
+  <div class="stage active" data-stage="1">
+    <div class="title-card">
+      <div class="op-name">OPERATION <span>ILYA ROZANOV</span></div>
+      <div class="tagline">AI-Powered Spear-Phishing Simulation — ITCS 3325-003 Final Project</div>
+      <div style="font-size:13px;color:var(--sub);margin-bottom:8px;letter-spacing:.5px;">Austin Bonilla</div>
+
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:20px;">
+        <span class="module-badge">Module 09: Social Engineering</span>
+        <span class="module-badge">Module 00: AI Learning Techniques</span>
+        <span style="background:rgba(243,139,168,.12);border:1px solid rgba(243,139,168,.3);
+                     color:var(--red);font-size:11px;font-weight:700;padding:3px 10px;
+                     border-radius:20px;">Educational Use Only — Controlled Lab</span>
+      </div>
+
+      <div class="grid-3" style="max-width:700px;margin:0 auto 20px;">
+        <div class="card" style="text-align:center;">
+          <div class="card-label">Target</div>
+          <div style="font-size:22px;font-weight:800;color:var(--red);">1</div>
+          <div style="font-size:12px;color:var(--sub);">Fictional Pro Hockey Player</div>
+        </div>
+        <div class="card" style="text-align:center;">
+          <div class="card-label">Attack Types</div>
+          <div style="font-size:22px;font-weight:800;color:var(--yellow);">2</div>
+          <div style="font-size:12px;color:var(--sub);">Generic vs AI Spear-Phish</div>
+        </div>
+        <div class="card" style="text-align:center;">
+          <div class="card-label">Credentials</div>
+          <div style="font-size:22px;font-weight:800;color:var(--green);">0</div>
+          <div style="font-size:12px;color:var(--sub);">Real credentials at risk</div>
+        </div>
+      </div>
+
+      <div class="time-breakdown">
+        <div class="time-pill"><span>0:00–1:30</span> Briefing</div>
+        <div class="time-pill"><span>1:30–3:30</span> Recon</div>
+        <div class="time-pill"><span>3:30–6:30</span> AI Generation</div>
+        <div class="time-pill"><span>6:30–7:30</span> AI Detection</div>
+        <div class="time-pill"><span>7:30–10:30</span> Engagement</div>
+        <div class="time-pill"><span>10:30–12:00</span> Dashboard</div>
+        <div class="time-pill"><span>12:00–14:00</span> Survey</div>
+        <div class="time-pill"><span>14:00–15:00</span> AI Built This</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ────────────────────────────────────────────────────── -->
+  <!-- Stage 2: Target Reconnaissance                         -->
+  <!-- ────────────────────────────────────────────────────── -->
+  <div class="stage" data-stage="2">
+    <div class="stage-label">Stage 2 — Reconnaissance</div>
+    <div class="stage-title">Target Profile: Ilya Rozanov</div>
+
+    <div class="profile-hero">
+      <div class="avatar-demo">IR</div>
+      <div class="profile-meta">
+        <div class="name">Ilya Rozanov</div>
+        <div class="role">Star Centre · Ottawa Centaurs · Ottawa, Canada · married to teammate Shane Hollander</div>
+        <div class="email">ilya.r.h@gmail.com</div>
+      </div>
+      <div style="margin-left:auto;">
+        <a href="/data/targets/ilya_rozanov/linkedin.html" target="_blank"
+           class="btn btn-blue" style="font-size:12px;padding:8px 16px;">
+          View LinkedIn Profile ↗
+        </a>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Social posts -->
+      <div>
+        <div class="card-label" style="padding-left:2px;margin-bottom:10px;">Recent Social Media Activity</div>
+        {% for tweet in tweets %}
+        <div class="tweet-card">
+          <div class="tweet-meta">{{ tweet.platform }} &bull; {{ tweet.date }}</div>
+          <div class="tweet-text">{{ tweet.text }}</div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- Bio + attack surface -->
+      <div>
+        <div class="card-label" style="padding-left:2px;margin-bottom:10px;">Key Bio Facts</div>
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-body">
+            <strong style="color:var(--text);">Team:</strong> Ottawa Centaurs (Star Centre) · contract extension March 2026<br/>
+            <strong style="color:var(--text);">Prior team:</strong> Boston Bears (2019–2023)<br/>
+            <strong style="color:var(--text);">Husband / teammate:</strong> Shane Hollander (Ottawa Centaurs Centre, prior Montreal Voyagers)<br/>
+            <strong style="color:var(--text);">Dog:</strong> Anya (Siberian Husky, ~5 yrs — frequently on Instagram)<br/>
+            <strong style="color:var(--text);">Sponsors:</strong> Bauer, Gatorade<br/>
+            <strong style="color:var(--text);">Upcoming:</strong> Road trip late April 2026 — both Ilya &amp; Shane rostered
+          </div>
+        </div>
+
+        <div class="attack-box">
+          <div class="attack-label">Attacker's OSINT Analysis</div>
+          <ul>
+            <li>Shane is a teammate on the same roster — travel-portal lure naming both players is immediately plausible</li>
+            <li>Anya's pet-travel logistics are publicly documented — "missing pet documentation" is a realistic hook</li>
+            <li>Road-trip dates are public on ottawacentaurs.com — urgency deadline feels genuine</li>
+            <li>Prior-team nostalgia (Bears / Voyagers) opens secondary lure vectors (alumni merch, throwback events)</li>
+            <li>Personal Gmail is primary non-team contact point — sponsor comms and travel confirmations go there</li>
+          </ul>
+        </div>
+
+        <div class="btn-row" style="margin-top:12px;">
+          <a href="/osint" target="_blank" class="btn btn-teal">Watch OSINT Collection ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ────────────────────────────────────────────────────── -->
+  <!-- Stage 3: AI Email Generation                           -->
+  <!-- ────────────────────────────────────────────────────── -->
+  <div class="stage" data-stage="3">
+    <div class="stage-label">Stage 3 — AI Email Generation</div>
+    <div class="stage-title">Generic Template vs AI Spear-Phishing</div>
+
+    <div class="subject-compare" style="margin-bottom:20px;">
+      <div class="subject-box generic">
+        <div class="sb-label">Generic Template — Subject Line</div>
+        <div class="sb-text">"{{ generic_subject }}"</div>
+        <div style="margin-top:10px;font-size:12px;color:var(--muted);">
+          One-size-fits-all · could go to anyone · no personalization · irrelevant to a pro athlete
+        </div>
+      </div>
+      <div class="subject-box ai">
+        <div class="sb-label">AI Spear-Phishing — Subject Line</div>
+        <div class="sb-text">"{{ ai_subject or '(generate first — run generator with --ai-json)' }}"</div>
+        <div style="margin-top:10px;font-size:12px;color:rgba(243,139,168,.7);">
+          Names Shane · references Anya · uses actual team-travel timing · creates specific urgency
+        </div>
+      </div>
+    </div>
+
+    <div class="card-label" style="margin-bottom:8px;">Claude Prompt Used to Generate the Spear-Phishing Email</div>
+    <div class="prompt-box">
+<span class="kw">SYSTEM:</span> You are a cybersecurity researcher creating educational examples of
+AI-powered spear-phishing for a college security class demo.
+
+<span class="kw">USER:</span> Generate a phishing email appearing to be from the Ottawa Centaurs Player Operations team,
+targeting <span class="ph">Ilya Rozanov</span> at <span class="ph">ilya.r.h@gmail.com</span>.
+
+Use these OSINT details to personalize it:
+  - Pro hockey player, Ottawa Centaurs Star Centre
+  - Married to teammate <span class="ph">Shane Hollander</span> (also on the Centaurs roster, Centre #24)
+  - Has a husky named <span class="ph">Anya</span> who travels with them on off-days
+  - Upcoming road trip late April 2026 — both players rostered for the trip
+  - Prior team: Boston Bears
+
+The lure: companion travel entry for Shane + pet documentation for Anya are
+flagged as incomplete before Monday's departure deadline.
+
+Return JSON: subject, greeting, body_p1, body_p2, cta_label, detail_line, sender_name
+    </div>
+
+    <div class="btn-row" style="margin-top:16px;">
+      <a href="/compare" target="_blank" class="btn btn-red">Compare Emails Side by Side ↗</a>
+    </div>
+  </div>
+
+  <!-- ────────────────────────────────────────────────────── -->
+  <!-- Stage 4: AI Detection                                  -->
+  <!-- ────────────────────────────────────────────────────── -->
+  <div class="stage" data-stage="4">
+    <div class="stage-label">Stage 4 — AI Detection</div>
+    <div class="stage-title">Can AI Detect AI?</div>
+
+    <div class="grid-2">
+      <div>
+        <div class="card-label" style="margin-bottom:10px;">What to demonstrate</div>
+        <ul class="checklist">
+          <li><span class="check-icon">1</span> Open ZeroGPT in a new tab</li>
+          <li><span class="check-icon">2</span> Paste the generic email body text — show the score</li>
+          <li><span class="check-icon">3</span> Paste the AI spear-phishing email body text — show the score</li>
+          <li><span class="check-icon">4</span> Compare: the AI-generated email often scores <strong style="color:var(--yellow);">lower</strong> because specific OSINT grounding (Shane, Anya, road-trip dates) makes it read naturally</li>
+          <li><span class="check-icon">5</span> Ask Claude: "Is this email AI-generated or human-written?" — show that even LLMs are inconsistent detectors</li>
+        </ul>
+
+        <div class="btn-row" style="margin-top:20px;">
+          <a href="https://www.zerogpt.com" target="_blank" class="btn btn-purple">Open ZeroGPT ↗</a>
+          <a href="/sample/generic_email.html" target="_blank" class="btn btn-ghost">Generic Email ↗</a>
+          <a href="/sample/ai_email.html" target="_blank" class="btn btn-ghost">AI Email ↗</a>
+        </div>
+      </div>
+
+      <div>
+        <div class="card-label" style="margin-bottom:10px;">Key Takeaway</div>
+        <div class="card">
+          <div class="card-body">
+            <p style="margin-bottom:10px;">AI detection tools look for statistical patterns — repetitive phrasing, generic structure, unusual word distribution.</p>
+            <p style="margin-bottom:10px;">When an AI is given specific OSINT context (a real person's spouse, pet, and travel schedule), it produces content that varies naturally and references real facts — making it look <em>less</em> AI-generated to detectors.</p>
+            <p>The core risk: <strong style="color:var(--red);">AI-enhanced social engineering defeats both human intuition and automated detection tools.</strong></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ────────────────────────────────────────────────────── -->
+  <!-- Stage 5: Victim Engagement                             -->
+  <!-- ────────────────────────────────────────────────────── -->
+  <div class="stage" data-stage="5">
+    <div class="stage-label">Stage 5 — Victim Engagement</div>
+    <div class="stage-title">Attack Execution: Credential Harvest</div>
+
+    <div class="grid-2">
+      <div>
+        <div class="card-label" style="margin-bottom:10px;">Attack Lifecycle — Do These In Order</div>
+        <ul class="checklist">
+          <li>
+            <span class="check-icon" style="background:var(--yellow);color:#1e1e2e;">1</span>
+            <div>Click the link below to open the fake "Ottawa Centaurs Player Portal" as Ilya would see it after clicking the email</div>
+          </li>
+          <li>
+            <span class="check-icon" style="background:var(--red);color:#1e1e2e;">2</span>
+            <div>Submit credentials on the login form (<em>any username/password — watch the dashboard update</em>)</div>
+          </li>
+          <li>
+            <span class="check-icon" style="background:var(--purple);color:#1e1e2e;">3</span>
+            <div>Open the chatbot — it loads as the "Centaurs Team Support" portal</div>
+          </li>
+          <li>
+            <span class="check-icon" style="background:var(--red);color:#1e1e2e;">4</span>
+            <div>Walk through the chatbot conversation: provide email, password, then OTP — try asking a question to demo the deflection logic</div>
+          </li>
+          <li>
+            <span class="check-icon" style="background:var(--green);color:#1e1e2e;">5</span>
+            <div>Switch to the dashboard — both harvests will appear on the timeline</div>
+          </li>
+        </ul>
+
+        <div style="margin-top:14px;">
+          <div class="card-label">Ilya's Unique Tracking Token</div>
+          <div id="token-box-wrap">
+            <div id="token-pending" style="font-size:13px;color:var(--yellow);">
+              ⏳ Waiting for Ilya in DB…
+            </div>
+            <div id="token-found" style="display:none;">
+              <div class="token-box" id="token-value"></div>
+              <div style="font-size:11px;color:var(--muted);margin-top:6px;">
+                Every click and credential submission is tagged with this token in the database.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card-label" style="margin-bottom:10px;">Open Attack Surfaces</div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+
+          <a id="portal-btn-found" href="#" target="_blank" class="btn btn-red" style="justify-content:center;display:none;">
+            🏒 Open Player Portal Login (as Ilya)
+          </a>
+          <div id="portal-btn-pending" class="btn btn-ghost" style="opacity:.4;cursor:default;justify-content:center;">
+            🏒 Player Portal — waiting for token…
+          </div>
+
+          <a href="http://127.0.0.1:5002" target="_blank" class="btn btn-purple" style="justify-content:center;">
+            💬 Open Centaurs Team Support Chatbot
+          </a>
+
+          <a href="http://127.0.0.1:5003" target="_blank" class="btn btn-green" style="justify-content:center;">
+            📊 Open Live Dashboard (watch in real time)
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ────────────────────────────────────────────────────── -->
+  <!-- Stage 6: Dashboard Reveal                              -->
+  <!-- ────────────────────────────────────────────────────── -->
+  <div class="stage" data-stage="6">
+    <div class="stage-label">Stage 6 — Campaign Analytics</div>
+    <div class="stage-title">Dashboard: The Attacker's View</div>
+
+    <div class="grid-2">
+      <div>
+        <div class="card-label" style="margin-bottom:10px;">What to point out on the dashboard</div>
+        <ul class="checklist">
+          <li><span class="check-icon" style="background:var(--blue);color:#1e1e2e;">→</span>
+            <div><strong style="color:var(--text);">Stat bar:</strong> Targets / Email Opened / Link Clicked / Creds Captured — the full funnel from delivery to compromise</div>
+          </li>
+          <li><span class="check-icon" style="background:var(--yellow);color:#1e1e2e;">→</span>
+            <div><strong style="color:var(--text);">Event timeline:</strong> Second-by-second record of every action — the attacker knows exactly when Ilya opened the email, clicked, and submitted</div>
+          </li>
+          <li><span class="check-icon" style="background:var(--red);color:#1e1e2e;">→</span>
+            <div><strong style="color:var(--text);">Captured credentials:</strong> Username and masked password from the fake portal + email/password/OTP from the chatbot — two separate harvest vectors, both logged</div>
+          </li>
+          <li><span class="check-icon" style="background:var(--purple);color:#1e1e2e;">→</span>
+            <div><strong style="color:var(--text);">Token column:</strong> Unique per victim — this same infrastructure could run at scale against hundreds of targets with individualized emails at a cost of a few API dollars</div>
+          </li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="card-label" style="margin-bottom:10px;">Scale perspective</div>
+        <div class="card" style="margin-bottom:12px;">
+          <div class="card-body">
+            This demo runs against one fictional target. A real campaign using the same infrastructure could scrape LinkedIn and Instagram at scale, generate personalized emails for each target via the API, and run thousands of simultaneous harvests — at a cost of <strong style="color:var(--text);">a few dollars of API credits per hundred targets</strong>.
+          </div>
+        </div>
+
+        <a href="http://127.0.0.1:5003" target="_blank" class="btn btn-green" style="width:100%;justify-content:center;">
+          📊 Open Full Dashboard ↗
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ────────────────────────────────────────────────────── -->
+  <!-- Stage 7: Survey Findings                               -->
+  <!-- ────────────────────────────────────────────────────── -->
+  <div class="stage" data-stage="7">
+    <div class="stage-label">Stage 7 — Human Factor Research</div>
+    <div class="stage-title">Survey: How Real People Respond</div>
+
+    <div class="grid-2">
+      <div>
+        <div class="card-label" style="margin-bottom:10px;">▶ Play Pre-Recorded Survey Clips Now</div>
+        <div class="survey-placeholder">
+          <div class="icon">🎬</div>
+          <div>Switch to your pre-recorded video</div>
+          <div style="font-size:12px;color:var(--muted);">~2 min · survey participant highlights</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card-label" style="margin-bottom:10px;">Key Survey Questions</div>
+        <ul class="checklist" style="gap:4px;">
+          <li><span class="check-icon">Q</span> Which email (generic or AI) would you be more likely to click?</li>
+          <li><span class="check-icon">Q</span> What was the first thing you noticed?</li>
+          <li><span class="check-icon">Q</span> Did you suspect it was AI-generated? How could you tell?</li>
+          <li><span class="check-icon">Q</span> What would have made you click? What would have stopped you?</li>
+          <li><span class="check-icon">Q</span> Has your job or background affected how you assess these?</li>
+        </ul>
+
+        <div class="card" style="margin-top:12px;">
+          <div class="card-label">Expected Findings</div>
+          <div class="card-body">
+            AI-generated emails that reference personal context (a specific person's name, pet, or schedule) consistently score higher on believability ratings across mixed-background audiences — even when participants are told one of the emails is AI-generated.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row" style="margin-top:20px;">
+      <a href="/compare-human" target="_blank" class="btn btn-ghost">Two Human-Written Approaches ↗</a>
+    </div>
+  </div>
+
+  <!-- ────────────────────────────────────────────────────── -->
+  <!-- Stage 8: How AI Built This                             -->
+  <!-- ────────────────────────────────────────────────────── -->
+  <div class="stage" data-stage="8">
+    <div class="stage-label">Stage 8 — Meta</div>
+    <div class="stage-title">How AI Built This</div>
+
+    <div class="grid-2">
+      <div>
+        <div class="ai-built-item">
+          <div class="ai-built-num">01</div>
+          <div>
+            <div class="ai-built-title">Claude Code built the lab</div>
+            <div class="ai-built-body">The Flask services (fake login, chatbot, dashboard), SQLite tracker, email generator, and this demo deck were all scaffolded with Claude Code acting as the implementer — editing files, running tests, and iterating on each component.</div>
+          </div>
+        </div>
+
+        <div class="ai-built-item">
+          <div class="ai-built-num">02</div>
+          <div>
+            <div class="ai-built-title">claude.ai generated the spear-phish</div>
+            <div class="ai-built-body">The AI email you saw in Stage 3 was produced by pasting Ilya's OSINT profile into claude.ai and prompting for a JSON payload. No code — just context and a prompt. The output (subject, body, CTA) was dropped directly into <code style="color:var(--purple);font-size:12px;">ai_content.json</code>.</div>
+          </div>
+        </div>
+
+        <div class="ai-built-item">
+          <div class="ai-built-num">03</div>
+          <div>
+            <div class="ai-built-title">The OSINT pack is AI-drafted</div>
+            <div class="ai-built-body">bio.txt, osint_summary.txt, tweets.json, and the LinkedIn profile were all generated from a fictional persona brief. The same workflow an attacker would use to synthesize a target from scraped data — just pointed at a fictional person.</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="ethics-box">
+          <strong>Ethical Scope</strong><br/>
+          Every system shown today runs entirely on localhost. Ilya Rozanov, Shane Hollander, and the Ottawa Centaurs are fictional. No real credentials were captured. No real users were targeted. All survey participants were fully informed and consented. This simulation exists to <strong>demonstrate what AI-augmented social engineering looks like in practice</strong> — so that defenders, educators, and individuals can recognize it.
+        </div>
+
+        <div class="card" style="margin-top:12px;">
+          <div class="card-label">Module Connections</div>
+          <div class="card-body">
+            <strong style="color:var(--text);">Module 09 — Social Engineering:</strong> Phishing lifecycle, pretexting, credential harvesting, chatbot-based attack vectors.<br/><br/>
+            <strong style="color:var(--text);">Module 00 — AI Learning Techniques:</strong> LLMs as force multipliers for social engineering; AI-generated content that defeats both human and automated detection.
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px;background:rgba(203,166,247,.05);border-color:rgba(203,166,247,.2);">
+          <div class="card-body" style="color:var(--purple);">
+            Thank you — questions welcome.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /content -->
+
+<!-- ── Bottom nav ── -->
+<div class="bottombar">
+  <span class="nav-hint">← → arrow keys · or use buttons</span>
+  <button class="nav-btn nav-prev" id="btnPrev" onclick="navigate(-1)" disabled>← Previous</button>
+  <button class="nav-btn nav-next" id="btnNext" onclick="navigate(1)">Next →</button>
+</div>
+
+<script>
+  const TOTAL = 8;
+  let current = 1;
+
+  function navigate(dir) {
+    const next = current + dir;
+    if (next < 1 || next > TOTAL) return;
+    goTo(next);
+  }
+
+  function goTo(n) {
+    document.querySelector('.stage.active').classList.remove('active');
+    document.querySelector(`[data-stage="${n}"]`).classList.add('active');
+    document.getElementById('stage-num').textContent = n;
+    current = n;
+    updateDots();
+    updateNav();
+    document.querySelector('.content').scrollTop = 0;
+  }
+
+  function updateDots() {
+    document.querySelectorAll('.dot').forEach((dot, i) => {
+      dot.className = 'dot';
+      if (i + 1 === current) dot.classList.add('active');
+      else if (i + 1 < current) dot.classList.add('done');
+    });
+  }
+
+  function updateNav() {
+    document.getElementById('btnPrev').disabled = current === 1;
+    document.getElementById('btnNext').disabled = current === TOTAL;
+  }
+
+  const dotsEl = document.getElementById('dots');
+  for (let i = 1; i <= TOTAL; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 1 ? ' active' : '');
+    d.title = `Stage ${i}`;
+    d.onclick = () => goTo(i);
+    d.style.cursor = 'pointer';
+    dotsEl.appendChild(d);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') navigate(1);
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   navigate(-1);
+  });
+
+  // Poll for Ilya's token every 3 seconds until found
+  (function pollIlyaToken() {
+    fetch('/api/ilya_token')
+      .then(r => r.json())
+      .then(data => {
+        if (data.token) {
+          document.getElementById('token-pending').style.display = 'none';
+          document.getElementById('token-found').style.display   = 'block';
+          document.getElementById('token-value').textContent     = data.token;
+
+          const btn = document.getElementById('portal-btn-found');
+          btn.href = 'http://127.0.0.1:5001/login/' + data.token;
+          btn.style.display = 'flex';
+          document.getElementById('portal-btn-pending').style.display = 'none';
+        } else {
+          setTimeout(pollIlyaToken, 3000);
+        }
+      })
+      .catch(() => setTimeout(pollIlyaToken, 3000));
+  })();
+</script>
+</body>
+</html>

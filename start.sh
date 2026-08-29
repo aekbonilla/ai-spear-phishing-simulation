@@ -39,9 +39,13 @@ warn()    { echo -e "${YLW}[!]${RST} $*"; }
 error()   { echo -e "${RED}[-]${RST} $*"; }
 
 # ---------------------------------------------------------------------------
-# Check Python availability
+# Check Python availability — prefer venv if present
 # ---------------------------------------------------------------------------
-PYTHON=$(command -v python3 || command -v python || true)
+if [[ -x "$SCRIPT_DIR/venv/bin/python3" ]]; then
+    PYTHON="$SCRIPT_DIR/venv/bin/python3"
+else
+    PYTHON=$(command -v python3 || command -v python || true)
+fi
 if [[ -z "$PYTHON" ]]; then
     error "Python 3 not found. Install Python 3 and try again."
     exit 1
