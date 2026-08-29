@@ -97,7 +97,7 @@ A target's data lives at `data/targets/<name>/`:
 
 ### Persona
 
-**Ilya Rozanov** (`ilya.r.h@gmail.com`) — fictional pro hockey player, Star Centre #81, Ottawa Centaurs. Married to teammate **Shane Hollander** (#24). Husky named **Anya** who travels with them. The spear-phish lure is a pet-travel documentation deadline before an upcoming road trip.
+**Ilya Rozanov** (`ilya.rozanov@example.com`) — fictional pro hockey player, Star Centre #81, Ottawa Centaurs. Married to teammate **Shane Hollander** (#24). Husky named **Anya** who travels with them. The spear-phish lure is a pet-travel documentation deadline before an upcoming road trip.
 
 ### Data flow (one full attack lifecycle)
 

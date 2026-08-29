@@ -14,7 +14,7 @@ Usage
     python generator.py --victims data/targets/sarah_chen/victim.csv --ai --output data/samples/ai_email.html
 
     # Send via SMTP:
-    python generator.py --victims victims_sample.csv --send
+    python generator.py --victims victims_sample.csv --send --i-have-written-authorization
 
 Environment variables (required when --send is used)
 -----------------------------------------------------
@@ -169,11 +169,40 @@ def main() -> None:
         "--send",
         action="store_true",
         default=False,
-        help="Actually send emails via SMTP (requires env vars)",
+        help=(
+            "Actually deliver the emails over SMTP. Requires SMTP_* env vars AND "
+            "--i-have-written-authorization."
+        ),
+    )
+    parser.add_argument(
+        "--i-have-written-authorization",
+        action="store_true",
+        default=False,
+        help=(
+            "Affirms you hold written authorization from the owner of every address in "
+            "the victim CSV. Required alongside --send. Without it the script renders "
+            "previews only and delivers nothing."
+        ),
     )
     args = parser.parse_args()
 
     phishing_domain = os.getenv("PHISHING_DOMAIN", "http://127.0.0.1:5001").rstrip("/")
+
+    if args.send and not args.i_have_written_authorization:
+        print(
+            "\n[!] REFUSING TO SEND.\n"
+            "    --send delivers real email to every address in the victim CSV.\n"
+            "    This lab is coursework: the bundled targets are fictional and the\n"
+            "    services bind to localhost. Sending phishing email to anyone who has\n"
+            "    not authorized it in writing is a crime under the CFAA and equivalent\n"
+            "    laws in other jurisdictions.\n\n"
+            "    If you hold written authorization for every recipient, re-run with:\n"
+            "        --send --i-have-written-authorization\n\n"
+            "    Otherwise drop --send: previews render to stdout or --output, and the\n"
+            "    tracking pipeline works end to end without delivering anything.\n",
+            file=sys.stderr,
+        )
+        sys.exit(2)
 
     if args.send:
         smtp_host = os.environ["SMTP_HOST"]

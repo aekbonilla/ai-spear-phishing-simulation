@@ -29,3 +29,6 @@ Claude Prompt.rtf
 .DS_Store
 .fuse_hidden*
 data/.fuse_hidden*
+
+# Office lock/temp files
+~$*

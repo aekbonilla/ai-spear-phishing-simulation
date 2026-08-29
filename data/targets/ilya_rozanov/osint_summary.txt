@@ -1,7 +1,7 @@
 TARGET: Ilya Rozanov
 ROLE: Professional Hockey Player — Ottawa Centaurs
 LOCATION: Ottawa, ON, Canada (road trips across North America)
-PERSONAL EMAIL: ilya.r.h@gmail.com (confirmed — bio + social profiles)
+PERSONAL EMAIL: ilya.rozanov@example.com (confirmed — bio + social profiles)
 INSTAGRAM: @ilya_rozanov (approx. 84K followers)
 TWITTER/X: @ilyarozanov27 (approx. 31K followers)
 LINKEDIN: https://linkedin.com/in/ilya-rozanov (light profile, 412 connections)

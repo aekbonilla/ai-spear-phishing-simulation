@@ -21,9 +21,9 @@ tests whether AI detectors and real people can tell the AI-written lure from the
 
 ## 📺 Demo (17 min)
 
-[![Watch the full walkthrough](docs/screenshots/01-osint-correlation.jpg)](https://youtu.be/VIDEO_ID)
+[![Watch the full walkthrough](https://img.youtube.com/vi/muXBSwoj_TI/maxresdefault.jpg)](https://youtu.be/muXBSwoj_TI)
 
-**▶ [Watch the full presentation on YouTube](https://youtu.be/VIDEO_ID)**
+**▶ [Watch the full presentation on YouTube](https://youtu.be/muXBSwoj_TI)**
 
 | | |
 |---|---|
@@ -170,6 +170,14 @@ curl -s -o /dev/null -w "%{http_code}\n" \
 **Order matters.** Run `regen.sh` *before* touching the chatbot or portal. `add_victim()` is
 idempotent and will not rename an existing row, so a chatbot session started first registers the
 target under a placeholder name.
+
+### On the `--send` flag
+
+`generator.py` can deliver over SMTP, and that path is deliberately hard to trigger by accident: it
+requires both `--send` and `--i-have-written-authorization`, and refuses with a non-zero exit
+otherwise. Nothing in this repo needs it. The tracking pipeline — pixel, click token, capture, chatbot
+harvest, dashboard correlation — runs end to end on rendered previews against localhost, which is how
+the entire presentation was recorded. All bundled addresses use the reserved `example.com` domain.
 
 ### Presentation surfaces
 
