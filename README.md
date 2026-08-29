@@ -21,7 +21,7 @@ tests whether AI detectors and real people can tell the AI-written lure from the
 
 ## 📺 Demo (17 min)
 
-[![Watch the full walkthrough](https://img.youtube.com/vi/muXBSwoj_TI/maxresdefault.jpg)](https://youtu.be/muXBSwoj_TI)
+[![Watch the full walkthrough](docs/screenshots/01-osint-correlation.jpg)](https://youtu.be/muXBSwoj_TI)
 
 **▶ [Watch the full presentation on YouTube](https://youtu.be/muXBSwoj_TI)**
 
